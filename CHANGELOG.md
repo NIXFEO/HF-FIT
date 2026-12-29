@@ -2,7 +2,7 @@
 
 All notable changes to HF Fit are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.5] - 2026-12-29
 
 ### Fixed
 
