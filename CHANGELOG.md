@@ -2,6 +2,12 @@
 
 All notable changes to HF Fit are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The header badge shows the full version, read from `package.json` (it was hard-coded as `v0.1`).
+
 ## [0.1.1] - 2026-12-29
 
 ### Changed

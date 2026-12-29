@@ -10,6 +10,8 @@ import SettingsView from './components/SettingsView.jsx';
 import LocalView from './components/LocalView.jsx';
 import { Icon } from './components/Icons.jsx';
 import { useI18n } from './i18n.jsx';
+// Only the version field is bundled: the header badge follows package.json.
+import { version } from '../package.json';
 
 const TITLES = {
   catalogue: ['app.catalogue.title', 'app.catalogue.subtitle'],
@@ -369,7 +371,7 @@ export default function App() {
           <div className="header-brand">
             <div className="header-logo">HF</div>
             <div className="header-appname">HF <span>Fit</span></div>
-            <span className="header-badge">v0.1</span>
+            <span className="header-badge">v{version}</span>
           </div>
         </header>
         <div className="app">
@@ -393,7 +395,7 @@ export default function App() {
         <div className="header-brand">
           <div className="header-logo">HF</div>
           <div className="header-appname">HF <span>Fit</span></div>
-          <span className="header-badge">v0.1</span>
+          <span className="header-badge">v{version}</span>
         </div>
 
         <div className="header-status">
