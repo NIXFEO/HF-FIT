@@ -2,6 +2,14 @@
 
 All notable changes to HF Fit are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-29
+
+### Changed
+
+- All code comments are now in English (server, CLI, scripts, interface, styles, tests). No behavior change.
+- Number and date formatting helpers default to English unless the locale is French, like the rest of the app. The interface always passes its language, so nothing changes on screen.
+- Internal `useI18n` error message in English.
+
 ## [0.1.0] - 2026-12-29
 
 First public release.
