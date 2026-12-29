@@ -63,7 +63,7 @@ npm run dev        # interface http://localhost:5173 · API http://localhost:878
   when a new repository appears or a model is updated.
 - **What's new**: scan of recent models, with like and download thresholds to filter
   out noise.
-- **Install command**: `ollama run hf.co/...`, `mlx_lm.generate`, `hf download`.
+- **Install command**: `ollama run hf.co/...`, `llama-cli -hf ...` for a GGUF split into several files (Ollama cannot pull those), `mlx_lm.generate`, `hf download`.
 - **Comparison**: the compare icon on two models opens one window with an aligned table
   (summary and variants side by side); the fastest and the leanest are highlighted.
 - **Languages**: English by default; French when your browser is set to French. Switch

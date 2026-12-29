@@ -4,6 +4,11 @@ All notable changes to HF Fit are listed here. Versions follow [Semantic Version
 
 ## [Unreleased]
 
+### Fixed
+
+- Speculative-decoding sidecars (`mtp-`, `dflash-`, `eagle3-`, `dspark-` files) were counted as variants of the model. They are small heads that do not run alone, and since the smallest file of a quantization was kept, a 3.8 GB `mtp-` file stood for the 113 GB BF16 model: unsloth/Qwen4-35B-A3B-GGUF was shown as fitting in VRAM on a 24 GB Mac. A prefixed file is now ignored when it is far too small to hold the weights at its quantization; a full model named that way still counts. On a catalog of 12,373 models, 66 verdicts change, all of them too optimistic before.
+- A GGUF variant split into several files (`-00001-of-00002.gguf`) was given `ollama run hf.co/...`, which Ollama refuses for split files. Its command is now `llama-cli -hf <repo>:<quant>`, which downloads every part, with a note under it.
+
 ### Changed
 
 - The repository moved to [github.com/NIXFEO/HF-FIT](https://github.com/NIXFEO/HF-FIT): the README, `package.json` and the Source code button in Settings point there. GitHub redirects the old address.

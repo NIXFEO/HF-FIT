@@ -143,7 +143,7 @@ export default function ModelWindow({
               </div>
               {item.isGguf && (
                 <p className="fineprint">
-                  {t('model.installHint')}
+                  {t(item.installSharded ? 'model.installHintSharded' : 'model.installHint')}
                 </p>
               )}
             </>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activeRatio, computeFit, installCommand } from '../server/fit.mjs';
+import { activeRatio, computeFit, installCommand, isShardedVariant } from '../server/fit.mjs';
 
 const GB = 1024 ** 3;
 const mac = { id: 'local', ramGb: 24, vramGb: 16.8, unified: true, bandwidthGbps: 273, diskFreeGb: 260 };
@@ -63,6 +63,56 @@ test('unnamed GGUF files stay separate and adapters are ignored', () => {
   assert.equal(fit.variants.length, 2);
   assert.deepEqual(fit.variants.map((v) => v.downloadGb).sort((a, b) => a - b), [4, 12]);
   assert.equal(installCommand(model, fit.best), 'ollama run hf.co/org/mix-GGUF');
+});
+
+test('sidecar files saved by an older version are not variants', () => {
+  // Real case: unsloth/Qwen4-35B-A3B-GGUF, 56 B parameters. The 3.8 GB mtp- head
+  // was kept as the BF16 variant and the model was shown as fitting in VRAM.
+  const model = {
+    id: 'org/moe-GGUF',
+    params: 56e9,
+    quants: [
+      { label: 'BF16', bytes: 112.8 * GB, file: 'moe-BF16-00001-of-00003.gguf' },
+      { label: 'BF16', bytes: 3.8 * GB, file: 'mtp-moe-BF16.gguf' },
+      { label: 'Q4_K_M', bytes: 0.2 * GB, file: 'dflash-moe-Q4_K_M.gguf' },
+      { label: 'Q4_K_M', bytes: 35.2 * GB, file: 'moe-UD-Q4_K_M-00001-of-00002.gguf' },
+    ],
+  };
+  const fit = computeFit(model, mac, {});
+  assert.deepEqual(fit.variants.map((v) => v.file).sort(), ['moe-BF16-00001-of-00003.gguf', 'moe-UD-Q4_K_M-00001-of-00002.gguf']);
+  assert.equal(fit.verdict, 'no');
+});
+
+test('a prefixed or MTP-named file that holds the weights stays a variant', () => {
+  // Some repositories name the full model with MTP layers mtp-... or ...-MTP-...
+  const model = {
+    id: 'org/e2b-GGUF',
+    params: 4.6e9,
+    quants: [
+      { label: 'BF16', bytes: 8.8 * GB, file: 'mtp-e2b-it-BF16.gguf' },
+      { label: 'Q4_K_M', bytes: 2.9 * GB, file: 'e2b-it-MTP-Q4_K_M.gguf' },
+      { label: 'Q8_0', bytes: 0.3 * GB, file: 'dflash-e2b-it-Q8_0.gguf' },
+    ],
+  };
+  const fit = computeFit(model, mac, {});
+  assert.deepEqual(fit.variants.map((v) => v.file).sort(), ['e2b-it-MTP-Q4_K_M.gguf', 'mtp-e2b-it-BF16.gguf']);
+});
+
+test('a GGUF split into several files gets a llama.cpp command, not Ollama', () => {
+  const model = {
+    id: 'org/big-GGUF',
+    params: 30e9,
+    quants: [
+      { label: 'Q4_K_M', bytes: 18 * GB, file: 'big-Q4_K_M-00001-of-00002.gguf' },
+      { label: 'IQ2_XXS', bytes: 9 * GB, file: 'big-IQ2_XXS.gguf' },
+    ],
+  };
+  const fit = computeFit(model, mac, {});
+  const byKey = Object.fromEntries(fit.variants.map((v) => [v.key, v]));
+  assert.equal(isShardedVariant(byKey.q4_k_m), true);
+  assert.equal(installCommand(model, byKey.q4_k_m), 'llama-cli -hf org/big-GGUF:Q4_K_M');
+  assert.equal(isShardedVariant(byKey.iq2_xxs), false);
+  assert.equal(installCommand(model, byKey.iq2_xxs), 'ollama run hf.co/org/big-GGUF:IQ2_XXS');
 });
 
 test('MLX size comes from the files, not from the dtype', () => {

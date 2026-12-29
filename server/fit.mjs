@@ -61,6 +61,34 @@ function quantKey(label) {
 }
 
 const NOT_A_MODEL_RE = /mmproj|lora|adapter|imatrix/i;
+// Speculative-decoding sidecars (mtp-, dflash-, eagle3-, dspark-, the prefixes
+// llama.cpp knows) are small heads that do not run alone. Some repositories use
+// the same prefix for a full model with MTP layers, so a prefixed file is only
+// a sidecar when it is far too small to hold the weights at its quantization.
+const SIDECAR_PREFIX_RE = /^(?:mtp|dflash|eagle3|dspark)-/i;
+const SIDECAR_MAX_SHARE = 0.35;
+
+function labelBits(label) {
+  const key = quantKey(label);
+  if (QUANT_BITS[key]) return QUANT_BITS[key];
+  const digits = /(\d+)/.exec(key);
+  return digits ? Number(digits[1]) : null;
+}
+
+function isSidecar(quant, params) {
+  if (!SIDECAR_PREFIX_RE.test(quant.file || '')) return false;
+  const bits = labelBits(quant.label);
+  if (!params || !bits) return false;
+  return quant.bytes < params * (bits / 8) * SIDECAR_MAX_SHARE;
+}
+
+const SHARD_FILE_RE = /-\d{5}-of-\d{5}\.gguf$/i;
+
+/** A GGUF variant split into several files (-00001-of-00003.gguf...). */
+export function isShardedVariant(variant) {
+  return variant?.format === 'GGUF' && SHARD_FILE_RE.test(variant.file || '');
+}
+
 const GB = 1024 ** 3;
 
 function isMlxModel(model) {
@@ -206,7 +234,7 @@ function variantsFor(model, locale) {
   const params = paramCount(model);
   const out = [];
   const quants = Array.isArray(model.quants)
-    ? model.quants.filter((q) => q?.bytes > 0 && !NOT_A_MODEL_RE.test(q.file || ''))
+    ? model.quants.filter((q) => q?.bytes > 0 && !NOT_A_MODEL_RE.test(q.file || '') && !isSidecar(q, params))
     : [];
   const hasRealGguf = quants.length > 0;
 
@@ -427,6 +455,9 @@ export function installCommand(model, variant, locale = FALLBACK_LOCALE) {
   if (isGguf) {
     const named = variant.format === 'GGUF' && variant.key && !variant.key.startsWith('gguf');
     const tag = named ? `:${variant.key.toUpperCase()}` : '';
+    // Ollama cannot pull a GGUF split into several files from Hugging Face;
+    // llama.cpp resolves the same tag and downloads every part.
+    if (isShardedVariant(variant)) return `llama-cli -hf ${model.id}${tag}`;
     return `ollama run hf.co/${model.id}${tag}`;
   }
   if (/mlx/i.test(model.id || '') || /mlx/i.test(model.tags?.join(' ') || '')) {

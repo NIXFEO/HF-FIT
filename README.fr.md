@@ -68,7 +68,7 @@ npm run dev        # interface http://localhost:5173 · API http://localhost:878
   un nouveau dépôt apparaît ou qu'un modèle est mis à jour.
 - **Nouveautés** : scan des modèles récents, seuils de likes et de téléchargements
   réglables pour filtrer le bruit.
-- **Commande d'installation** : `ollama run hf.co/...`, `mlx_lm.generate`, `hf download`.
+- **Commande d'installation** : `ollama run hf.co/...`, `llama-cli -hf ...` pour un GGUF découpé en plusieurs fichiers (Ollama ne sait pas les télécharger), `mlx_lm.generate`, `hf download`.
 - **Comparaison** : l'icône « comparer » sur deux modèles ouvre une fenêtre unique avec
   un tableau aligné (synthèse et variantes côte à côte) ; le plus rapide et le plus
   économe sont mis en évidence.

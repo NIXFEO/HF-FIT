@@ -7,7 +7,7 @@ import {
   removeWatch, updateSettings, upsertModels, dataDir, markEventsRead, updateState,
 } from './server/store.mjs';
 import { detectLocal, GPU_PRESETS } from './server/hardware.mjs';
-import { computeFit, installCommand, localizedTiers } from './server/fit.mjs';
+import { computeFit, installCommand, isShardedVariant, localizedTiers } from './server/fit.mjs';
 import { HFClient, normalize } from './server/hf.mjs';
 import { importLocalModels, localInventory } from './server/local.mjs';
 import { runScan, scanStatus, schedule, busy, notify } from './server/scan.mjs';
@@ -142,6 +142,7 @@ function decorate(models, machine, settings, local = null, locale = FALLBACK_LOC
       watched: watched.has(m.id),
       installed: installed[m.id] || [],
       install: installCommand(m, fit.best, locale),
+      installSharded: isShardedVariant(fit.best),
       fit,
     };
   });
