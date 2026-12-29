@@ -117,7 +117,8 @@ mémoire = poids + cache KV(config, contexte) + 0,6 Go de runtime
   appliqué et l'interface l'indique par « (estimé) ».
 - Le contexte est plafonné à ce que le modèle accepte.
 - VRAM utilisable : 92 % de la VRAM dédiée ; sur Apple Silicon, 70 % de la RAM est
-  considérée comme VRAM (mémoire unifiée).
+  considérée comme VRAM (mémoire unifiée), et un modèle peut occuper jusqu'à 85 % de la RAM.
+  Pas de mode hybride sur Apple Silicon : VRAM et RAM sont la même mémoire.
 - **Vitesse** : `bande_passante / octets lus par token × rendement` (rendement différent
   pour GPU, mémoire unifiée, hybride et CPU). Pour un MoE, seuls les paramètres actifs
   comptent : lus dans le nom (`30B-A3B`), sinon calculés à partir de `config.json`

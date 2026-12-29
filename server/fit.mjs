@@ -316,9 +316,10 @@ function tierFor(memGb, machine) {
   const usable = vram * 0.92;
   if (vram > 0 && memGb <= usable) return 'gpu';
   if (vram > 0 && memGb <= vram * 1.03) return 'tight';
-  if (unified) {
-    // Unified memory: the GPU can spill into RAM without copying.
-    if (vram > 0 && memGb <= ram * 0.85) return 'shared';
+  if (unified && vram > 0) {
+    // Unified memory: the GPU can spill into RAM without copying. Its "VRAM" is
+    // part of that same RAM, so there is no second pool to offload to.
+    return memGb <= ram * 0.85 ? 'shared' : 'no';
   }
   if (vram > 0 && ram > 0 && memGb <= vram + ram * 0.7) return 'hybrid';
   if (ram > 0 && memGb <= ram * 0.78) return 'cpu';

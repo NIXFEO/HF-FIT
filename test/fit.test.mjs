@@ -98,6 +98,15 @@ test('a prefixed or MTP-named file that holds the weights stays a variant', () =
   assert.deepEqual(fit.variants.map((v) => v.file).sort(), ['e2b-it-MTP-Q4_K_M.gguf', 'mtp-e2b-it-BF16.gguf']);
 });
 
+test('unified memory is not counted twice: no hybrid offload on a Mac', () => {
+  // Real case: a 33 GB variant was shown as hybrid on a 24 GB Mac, whose 16.8 GB
+  // of VRAM are part of the same 24 GB.
+  const model = { id: 'org/moe-GGUF', params: 35e9, quants: [{ label: 'Q4_K_S', bytes: 30 * GB, file: 'moe-Q4_K_S.gguf' }] };
+  assert.equal(computeFit(model, mac, {}).verdict, 'no');
+  const pc = { id: 'pc', ramGb: 64, vramGb: 24, unified: false, bandwidthGbps: 1000, diskFreeGb: 500 };
+  assert.equal(computeFit(model, pc, {}).verdict, 'hybrid');
+});
+
 test('a GGUF split into several files gets a llama.cpp command, not Ollama', () => {
   const model = {
     id: 'org/big-GGUF',

@@ -108,7 +108,8 @@ memory = weights + KV cache(config, context) + 0.6 GB runtime
   context is used and the interface says *(estimated)*.
 - The context is capped at what the model accepts.
 - Usable VRAM: 92 % of dedicated VRAM; on Apple Silicon, 70 % of RAM is treated as VRAM
-  (unified memory).
+  (unified memory), and a model can use up to 85 % of RAM. There is no hybrid offload on
+  Apple Silicon: VRAM and RAM are the same memory.
 - **Speed**: `bandwidth / bytes read per token × efficiency` (different efficiency for
   GPU, unified, hybrid and CPU). For a MoE only the active parameters count: taken from
   the name (`30B-A3B`), otherwise computed from `config.json` (experts per token, expert

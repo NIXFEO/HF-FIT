@@ -2,6 +2,12 @@
 
 All notable changes to HF Fit are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- On Apple Silicon, models larger than the memory were shown as *Hybrid (offload)*. The hybrid check added the VRAM to the RAM, but on a Mac that VRAM is part of the same RAM: on a 24 GB Mac, a 33 GB model was given a hybrid verdict. Beyond 85 % of RAM a model is now *Too large* on unified memory; hybrid offload stays for machines with a dedicated GPU, whose verdicts do not change. On a 24 GB Mac with a catalog of 12,373 models, 668 verdicts go from hybrid to too large.
+
 ## [0.1.4] - 2026-12-29
 
 ### Fixed
