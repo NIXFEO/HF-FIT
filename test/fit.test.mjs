@@ -19,7 +19,7 @@ test('KV cache follows the context when config.json is known', () => {
   const small = computeFit(model, mac, { contextTokens: 2048 });
   const large = computeFit(model, mac, { contextTokens: 65536 });
   assert.equal(small.kvSource, 'config');
-  // 2 x 32 couches x 8 tetes x 128 x 2 octets = 131 072 octets par token.
+  // 2 x 32 layers x 8 heads x 128 x 2 bytes = 131,072 bytes per token.
   assert.equal(small.kvGb, Math.round(((131072 * 2048) / GB) * 10) / 10);
   assert.ok(large.kvGb > small.kvGb * 20);
   assert.ok(large.best.memGb > small.best.memGb);
@@ -66,7 +66,7 @@ test('unnamed GGUF files stay separate and adapters are ignored', () => {
 });
 
 test('MLX size comes from the files, not from the dtype', () => {
-  // Cas reel : ...-MLX-8bit stocke en u32, 1,88 Go sur le depot.
+  // Real case: ...-MLX-8bit stored as u32, 1.88 GB in the repository.
   const eight = { id: 'Thox-ai/ThoxQwen-Field-Mobile-MLX-8bit', tags: ['mlx'], format: 'MLX', params: 1881825088, dtype: 'u32', storedBits: 4, repoBytes: 1.88 * GB };
   const fit = computeFit(eight, mac, {});
   assert.equal(fit.best.key, 'mlx-8bit');
@@ -78,14 +78,14 @@ test('MLX size comes from the files, not from the dtype', () => {
 });
 
 test('native weights use the real size when the declared dtype disagrees', () => {
-  // Cas reel : 1 105 Md de parametres annonces f32, 583 Go sur le depot.
+  // Real case: 1,105B parameters announced as f32, 583 GB in the repository.
   const model = { id: 'Amazon-FMR/Ergo', format: 'Transformers', params: 1105550933760, dtype: 'f32', repoBytes: 583.1 * GB };
   const fit = computeFit(model, big, { quantPreference: 'quality' });
   const native = variant(fit, 'natif');
   assert.ok(native, 'variante native attendue');
   assert.equal(native.downloadGb, 583.1);
   assert.equal(variant(fit, 'fp32'), undefined);
-  // Aucune quantification estimee plus lourde que l'original.
+  // No estimated quantization heavier than the original.
   assert.ok(fit.variants.every((v) => v.bytes <= native.bytes));
 });
 

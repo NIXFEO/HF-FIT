@@ -42,7 +42,7 @@ async function waitForServer() {
       const response = await fetch(`${base}/api/health`);
       if (response.ok) return;
     } catch {
-      // Le serveur n'ecoute pas encore.
+      // The server is not listening yet.
     }
     await delay(100);
   }
@@ -56,7 +56,7 @@ async function request(pathname, { method = 'GET', headers = {}, body } = {}) {
   try {
     json = JSON.parse(text);
   } catch {
-    // Certaines reponses peuvent etre vides ou non JSON.
+    // Some responses may be empty or not JSON.
   }
   return { response, text, json };
 }
@@ -167,7 +167,7 @@ test('health endpoint is available and carries security headers', async () => {
   assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
   const csp = response.headers.get('content-security-policy');
   assert.match(csp, /default-src 'self'/);
-  // Polices embarquees : aucune origine tierce (CDN de polices) n'est autorisee.
+  // Bundled fonts: no third-party origin (font CDN) is allowed.
   assert.match(csp, /font-src 'self'(;|$)/);
   assert.doesNotMatch(csp, /https?:\/\//);
 });
@@ -194,7 +194,7 @@ test('state labels and persisted scan errors follow Accept-Language', async () =
   assert.equal(en.json.tiers.gpu, 'Fits in VRAM');
   assert.match(en.json.scan.lastError, /Hugging Face rate limit/);
 
-  // Langue non prise en charge ou absente : l'anglais est le defaut.
+  // Unsupported or missing language: English is the default.
   const fallback = await request('/api/state', {
     headers: { 'accept-language': 'de-DE,de;q=0.9' },
   });

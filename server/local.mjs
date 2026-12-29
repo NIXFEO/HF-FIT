@@ -83,7 +83,7 @@ function stripTag(name) {
   return String(name || '').trim().replace(/:[^/:]+$/, '');
 }
 
-/** Ollama utilise hf.co/<namespace>/<depot>:<tag> pour les modeles HF. */
+/** Ollama uses hf.co/<namespace>/<repo>:<tag> for HF models. */
 export function parseOllamaHfId(name) {
   const raw = String(name || '').trim();
   if (!raw) return null;
@@ -95,8 +95,8 @@ export function parseOllamaHfId(name) {
 }
 
 /**
- * LM Studio range les modeles par editeur/depot. L'identifiant API peut aussi
- * contenir le nom du fichier GGUF : seuls les deux premiers segments sont HF.
+ * LM Studio stores models by publisher/repo. The API identifier may also
+ * contain the GGUF file name: only the first two segments are HF.
  */
 export function parseLmStudioHfId(id) {
   const raw = String(id || '').trim().replace(/\\/g, '/');
@@ -145,7 +145,7 @@ function buildCatalogIndex(models) {
   return index;
 }
 
-/** Association conservative : un alias ambigu ne doit pas provoquer de faux badge. */
+/** Conservative matching: an ambiguous alias must not create a false badge. */
 export function associateInstalled(item, catalog = []) {
   const direct = validHfId(item?.hfId);
   if (direct) return { hfId: direct, match: 'registry' };
@@ -210,7 +210,7 @@ function ollamaDiskModels(rootDir) {
       if (sizes.length) bytes = sizes.reduce((sum, size) => sum + size, 0);
       modifiedAt = fs.statSync(file).mtime.toISOString();
     } catch {
-      // Un manifeste illisible ne doit pas faire echouer toute la detection.
+      // An unreadable manifest must not make the whole detection fail.
     }
     models.push({
       key: `ollama:${name}`,
@@ -436,8 +436,8 @@ function inventoryPayload(ollama, lmstudio, catalog) {
 }
 
 /**
- * Instantane local partage par les badges catalogue et la vue Import local.
- * Le cache evite d'interroger deux API locales a chaque rendu.
+ * Local snapshot shared by the catalog badges and the Local import view.
+ * The cache avoids querying two local APIs on every render.
  */
 export async function localInventory(options = {}) {
   const locale = normalizeLocale(options.locale);

@@ -215,7 +215,7 @@ function decodePathId(raw, locale = FALLBACK_LOCALE) {
 async function api(req, res, url) {
   const locale = localeFromHeader(req.headers['accept-language']);
   const t = (key, vars = {}) => serverT(locale, key, vars);
-  const parts = url.pathname.split('/').filter(Boolean).slice(1); // sans "api"
+  const parts = url.pathname.split('/').filter(Boolean).slice(1); // without "api"
   const route = parts.join('/');
 
   if (req.method === 'GET' && (route === 'health' || route === 'healthz')) {
@@ -281,7 +281,7 @@ async function api(req, res, url) {
     if (task) list = list.filter((m) => m.pipeline_tag === task);
     if (onlyWatched) list = list.filter((m) => m.watched);
 
-    // Statistiques sur tout le perimetre, avant le filtre de verdict.
+    // Statistics over the whole scope, before the verdict filter.
     const stats = {
       fits: list.filter((m) => ['gpu', 'tight', 'shared'].includes(m.fit.verdict)).length,
       gpu: list.filter((m) => m.fit.verdict === 'gpu').length,
@@ -557,13 +557,13 @@ const server = http.createServer(async (req, res) => {
     if (!hostAllowed(req.headers.host)) {
       return send(res, 403, { error: serverT(locale, 'error.hostNotAllowed') });
     }
-    // Le Host fourni par le client ne doit jamais servir de base a l'URL.
+    // The client-supplied Host must never be used as the URL base.
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname.startsWith('/api/')) {
       if (req.method === 'OPTIONS') {
         return send(res, 204, '', { allow: 'GET,POST,OPTIONS' });
       }
-      // Les navigateurs ne peuvent pas ajouter cet en-tete en cross-origin sans preflight.
+      // Browsers cannot add this header cross-origin without a preflight.
       if (!['GET', 'HEAD'].includes(req.method) && req.headers['x-hffit-request'] !== '1') {
         return send(res, 403, { error: serverT(locale, 'error.requestNotAllowed') });
       }

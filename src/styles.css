@@ -1,11 +1,11 @@
 /* ═══════════════════════════════════════════════════════════
-   HF Fit — habillage Nixfeo
-   Papier, encre, jaune brutal, rouge, bordures et ombres franches.
-   Les composants et leur comportement restent ceux de HF Fit.
+   HF Fit — Nixfeo theme
+   Paper, ink, brutal yellow, red, hard borders and shadows.
+   Components and their behavior belong to HF Fit.
    ═══════════════════════════════════════════════════════════ */
 
-/* Polices embarquees (SIL OFL 1.1, licences dans public/fonts/OFL-*.txt) :
-   aucune requete vers un CDN, l interface reste complete hors ligne. */
+/* Bundled fonts (SIL OFL 1.1, licenses in public/fonts/OFL-*.txt):
+   no request to a CDN, the interface stays complete offline. */
 @font-face {
   font-family: 'Archivo Black';
   font-style: normal;
@@ -72,7 +72,7 @@
 }
 
 :root {
-  /* Marque Nixfeo */
+  /* Nixfeo brand */
   --ink: #0A0A0A;
   --paper: #F5F0E6;
   --paper-light: #FFFDF5;
@@ -83,7 +83,7 @@
   --red-dark: #A1121B;
   --red-soft: #FFE3E3;
 
-  /* Gris chauds */
+  /* Warm grays */
   --gray-0: #FFFFFF;
   --gray-50: #FAF7F0;
   --gray-100: #EEE9DE;
@@ -96,7 +96,7 @@
   --gray-800: #1D1C1A;
   --gray-900: var(--ink);
 
-  /* Couleurs fonctionnelles */
+  /* Functional colors */
   --success: #16A34A;
   --success-soft: #DCF6E3;
   --warning: #9A7100;
@@ -110,7 +110,7 @@
   --orange: #A85A1E;
   --orange-soft: #F9E9DC;
 
-  /* Surfaces claires */
+  /* Light surfaces */
   --bg-page: var(--paper);
   --bg-card: var(--paper-light);
   --bg-input: #FFFFFF;
@@ -128,12 +128,12 @@
   --accent-soft: rgba(255, 214, 10, 0.24);
   --accent-line: rgba(10, 10, 10, 0.28);
 
-  /* Alias utilisés dans quelques styles inline */
+  /* Aliases used by a few inline styles */
   --muted: var(--text-secondary);
   --dim: var(--text-muted);
   --line-soft: var(--border-soft);
 
-  /* Ombres dures, sans flou */
+  /* Hard shadows, no blur */
   --shadow-color: var(--ink);
   --shadow-card: 3px 3px 0 var(--shadow-color);
   --shadow-hover: 6px 6px 0 var(--shadow-color);
@@ -141,7 +141,7 @@
   --shadow-window: 10px 10px 0 var(--shadow-color);
   --shadow-yellow: 5px 5px 0 var(--yellow);
 
-  /* Dimensions */
+  /* Sizes */
   --sidebar-width: 232px;
   --header-height: 52px;
   --radius-sm: 3px;
@@ -547,7 +547,7 @@ h1, h2, h3, h4 {
 
 .content { padding: var(--space-5) var(--space-6) var(--space-7); width: 100%; max-width: 1500px; }
 
-/* Recherche */
+/* Search */
 .searchbox {
   display: flex;
   align-items: center;
@@ -571,7 +571,7 @@ h1, h2, h3, h4 {
 .searchbox input { background: none; border: 0; outline: none; width: 100%; font-size: 0.78rem; min-width: 0; }
 .searchbox input::placeholder { color: var(--text-muted); }
 
-/* ══════════════ Boutons ══════════════ */
+/* ══════════════ Buttons ══════════════ */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -631,7 +631,7 @@ h1, h2, h3, h4 {
 .icon-btn.tiny { width: 25px; height: 25px; border-width: 1px; background: transparent; box-shadow: none; }
 .icon-btn svg { width: 15px; height: 15px; }
 
-/* ══════════════ Statistiques ══════════════ */
+/* ══════════════ Stats ══════════════ */
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5); }
 .stat {
   position: relative;
@@ -679,7 +679,7 @@ h1, h2, h3, h4 {
 }
 .stat-v small { font-family: var(--mono); font-size: 0.64rem; font-weight: 400; color: var(--text-muted); letter-spacing: 0; margin-left: 6px; }
 
-/* ══════════════ Filtres ══════════════ */
+/* ══════════════ Filters ══════════════ */
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-5); }
 .chip {
   border: 2px solid var(--border);
@@ -718,7 +718,7 @@ h1, h2, h3, h4 {
 }
 .select:focus { box-shadow: 3px 3px 0 var(--yellow); color: var(--text-primary); }
 
-/* ══════════════ Liste de modèles ══════════════ */
+/* ══════════════ Model list ══════════════ */
 .list { display: flex; flex-direction: column; gap: var(--space-3); }
 
 .model {
@@ -813,7 +813,7 @@ h1, h2, h3, h4 {
 }
 [data-theme='dark'] .quant-pill { background: rgba(255, 214, 10, 0.14); color: var(--yellow); border-color: var(--yellow); }
 
-/* Badges de verdict */
+/* Verdict badges */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -861,7 +861,7 @@ h1, h2, h3, h4 {
 .star.compare.on { color: var(--red); }
 .star.compare:hover { background: var(--red-soft); color: var(--red); border-color: var(--red); }
 
-/* ══════════════ Fenêtre flottante ══════════════ */
+/* ══════════════ Floating window ══════════════ */
 .win {
   position: fixed;
   z-index: 300;
@@ -940,7 +940,7 @@ h1, h2, h3, h4 {
 .win-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
 .fineprint { font-family: var(--mono); font-size: 0.61rem; line-height: 1.6; color: var(--text-muted); margin-top: 8px; }
 
-/* ══════════════ Comparaison ══════════════ */
+/* ══════════════ Comparison ══════════════ */
 .compare-bar {
   position: fixed;
   bottom: 58px;
@@ -1058,7 +1058,7 @@ h1, h2, h3, h4 {
 .cmp-scroll { overflow-x: auto; border: 1px solid var(--border-soft); }
 .cmp-var { min-width: 640px; }
 
-/* Taskbar — bas-centre */
+/* Taskbar — bottom center */
 .taskbar {
   position: fixed;
   bottom: 12px;
@@ -1185,7 +1185,7 @@ table.variants tr.no td { opacity: 0.4; }
 }
 .cmd button:hover { background: var(--yellow); border-color: var(--yellow); }
 
-/* ══════════════ Nouveautés ══════════════ */
+/* ══════════════ What's new ══════════════ */
 .event-list { display: flex; flex-direction: column; gap: var(--space-3); }
 .event {
   display: flex;
@@ -1221,7 +1221,7 @@ table.variants tr.no td { opacity: 0.4; }
 .event-sub { font-family: var(--mono); font-size: 0.63rem; color: var(--text-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .event-time { font-family: var(--mono); font-size: 0.59rem; color: var(--text-muted); white-space: nowrap; }
 
-/* ══════════════ États vides et chargement ══════════════ */
+/* ══════════════ Empty and loading states ══════════════ */
 .empty {
   border: 2px dashed var(--border);
   border-radius: var(--radius-md);
@@ -1246,7 +1246,7 @@ table.variants tr.no td { opacity: 0.4; }
 }
 @keyframes shimmer { from { background-position: 0 0; } to { background-position: 44px 0; } }
 
-/* ══════════════ Cartes et formulaires ══════════════ */
+/* ══════════════ Cards and forms ══════════════ */
 .card {
   background: var(--bg-card);
   border: 2px solid var(--border);
@@ -1274,7 +1274,7 @@ table.variants tr.no td { opacity: 0.4; }
 [data-theme='dark'] .card code,
 [data-theme='dark'] .hint code { color: var(--yellow); background: rgba(255, 214, 10, 0.1); border-color: var(--yellow); }
 
-/* ══════════════ Import local ══════════════ */
+/* ══════════════ Local import ══════════════ */
 .source-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1410,7 +1410,7 @@ table.variants tr.no td { opacity: 0.4; }
 .switch-row .lbl { font-family: var(--display); font-size: 0.67rem; font-weight: 400; letter-spacing: -0.015em; text-transform: uppercase; }
 .switch-row .sub { font-size: 0.66rem; color: var(--text-muted); margin-top: 3px; }
 
-/* ══════════════ Veille / divers ══════════════ */
+/* ══════════════ Watch / misc ══════════════ */
 .scanbar {
   display: flex;
   align-items: center;

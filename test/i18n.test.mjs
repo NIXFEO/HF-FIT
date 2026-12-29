@@ -34,6 +34,9 @@ test('frontend number formatting keeps the legacy locale call signature', () => 
   assert.equal(frNum(12.5, 0, 'en'), '13');
   assert.equal(frNum(12.5, 1, 'en'), '12.5');
   assert.equal(frNum(null, 'en'), '?');
+  // English unless the locale is French, like the rest of the app.
+  assert.equal(frNum(12.5, 'de'), '12.5');
+  assert.equal(frNum(12.5), '12.5');
 });
 
 test('locale helpers default to English and negotiate supported languages', () => {

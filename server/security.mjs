@@ -4,8 +4,8 @@ const LOOPBACK_HOSTS = new Set(['127.0.0.1', '::1', 'localhost']);
 const WILDCARD_HOSTS = new Set(['0.0.0.0', '::']);
 
 /**
- * Normalise un nom d'hote ou un bind : hostname, host:port, [IPv6]:port.
- * Retourne null si la valeur ne peut pas etre un Host HTTP valide.
+ * Normalizes a host name or a bind address: hostname, host:port, [IPv6]:port.
+ * Returns null if the value cannot be a valid HTTP Host.
  */
 export function normalizeHostname(value) {
   if (typeof value !== 'string') return null;
@@ -25,11 +25,11 @@ export function normalizeHostname(value) {
 }
 
 /**
- * Politique Host anti DNS-rebinding.
- * - les noms loopback restent acceptes pour l'usage local ;
- * - les hotes supplementaires viennent de HFFIT_ALLOWED_HOSTS ;
- * - un bind non wildcard autorise aussi sa propre adresse ;
- * - un bind wildcard (0.0.0.0 / ::) exige une allowlist pour les acces LAN.
+ * Host policy against DNS rebinding.
+ * - loopback names are always accepted for local use;
+ * - extra hosts come from HFFIT_ALLOWED_HOSTS;
+ * - a non-wildcard bind also allows its own address;
+ * - a wildcard bind (0.0.0.0 / ::) requires an allowlist for LAN access.
  */
 export function createHostPolicy({ bindHost = '127.0.0.1', allowedHosts = [] } = {}) {
   const bind = normalizeHostname(bindHost) || '127.0.0.1';
@@ -41,8 +41,8 @@ export function createHostPolicy({ bindHost = '127.0.0.1', allowedHosts = [] } =
   }
 
   return function hostAllowed(hostHeader) {
-    // Les requetes HTTP/1.0 sans Host ne portent pas de nom exploitable
-    // par une attaque de DNS rebinding.
+    // HTTP/1.0 requests without a Host carry no name a DNS rebinding
+    // attack could use.
     if (hostHeader == null || hostHeader === '') return true;
     const hostname = normalizeHostname(hostHeader);
     return hostname ? allowed.has(hostname) : false;

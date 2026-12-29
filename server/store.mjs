@@ -50,7 +50,7 @@ function atomicWrite(file, content, mode) {
     fs.renameSync(tmp, file);
     if (mode) fs.chmodSync(file, mode);
   } finally {
-    try { fs.unlinkSync(tmp); } catch { /* deja renomme */ }
+    try { fs.unlinkSync(tmp); } catch { /* already renamed */ }
   }
 }
 
@@ -92,7 +92,7 @@ function normalizeState(parsed) {
     events: Array.isArray(source.events) ? source.events : [],
     meta: { ...base.meta, ...(source.meta || {}) },
   };
-  // Le token ne vit jamais dans data/store.json.
+  // The token never lives in data/store.json.
   next.settings.token = null;
   return next;
 }
@@ -145,9 +145,9 @@ function breakStaleLock() {
   const stale = Date.now() - stat.mtimeMs > LOCK_STALE_MS;
   if (processAlive(info?.pid) && !stale) return;
   try {
-    // Ne supprimer que le verrou observe : un autre processus a pu le remplacer.
+    // Only remove the lock we observed: another process may have replaced it.
     if (fs.readFileSync(LOCK_FILE, 'utf8') === raw) fs.unlinkSync(LOCK_FILE);
-  } catch { /* deja libere */ }
+  } catch { /* already released */ }
 }
 
 function acquireLock() {
@@ -179,7 +179,7 @@ function releaseLock() {
   if (lockDepth === 0) return;
   lockDepth -= 1;
   if (lockDepth > 0) return;
-  try { fs.unlinkSync(LOCK_FILE); } catch { /* deja libere */ }
+  try { fs.unlinkSync(LOCK_FILE); } catch { /* already released */ }
 }
 
 function withLock(fn) {
@@ -211,9 +211,9 @@ export function publicSettings() {
 }
 
 /**
- * Transaction synchrone : verrou inter-processus, relecture du disque,
- * mutation, puis remplacement atomique. Toutes les ecritures passent par ici
- * pour qu'un serveur, un CLI et un daemon ne s'ecrasent pas mutuellement.
+ * Synchronous transaction: inter-process lock, re-read from disk, mutation,
+ * then atomic replace. Every write goes through here so that a server, a CLI
+ * and a daemon never overwrite each other.
  */
 export function updateState(mutator) {
   return withLock(() => {
@@ -233,8 +233,8 @@ export function updateState(mutator) {
   });
 }
 
-// Les helpers de mutation persistent immediatement : save() reste exporte
-// pour compatibilite, mais il n'y a plus d'ecriture differee a perdre.
+// Mutation helpers persist immediately: save() is still exported for
+// compatibility, but there is no deferred write left to lose.
 export function save() {}
 
 export function saveNow() {

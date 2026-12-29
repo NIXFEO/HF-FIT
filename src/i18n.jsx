@@ -586,13 +586,13 @@ export function normalizeLocale(value) {
   return String(value || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
 }
 
-/** Choix enregistré, sinon langue du navigateur : français si elle l'est, anglais sinon. */
+/** Saved choice, otherwise the browser language: French if it is French, English otherwise. */
 export function initialLocale() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) return normalizeLocale(saved);
   } catch {
-    // Stockage indisponible : on se fie au navigateur.
+    // Storage unavailable: rely on the browser.
   }
   if (typeof navigator !== 'undefined') {
     return normalizeLocale(navigator.languages?.[0] || navigator.language);
@@ -615,7 +615,7 @@ export function translate(locale, key, vars = {}) {
 export function I18nProvider({ children }) {
   const [locale, setLocaleState] = useState(() => {
     const initial = initialLocale();
-    // Les premières requêtes de l'application doivent déjà porter la bonne langue.
+    // The app's first requests must already carry the right language.
     setApiLocale(initial);
     return initial;
   });
@@ -631,7 +631,7 @@ export function I18nProvider({ children }) {
     try {
       localStorage.setItem(STORAGE_KEY, locale);
     } catch {
-      // La préférence reste active pour la session.
+      // The preference stays active for the session.
     }
   }, [locale]);
 
@@ -649,7 +649,7 @@ export function I18nProvider({ children }) {
 
 export function useI18n() {
   const value = useContext(I18nContext);
-  if (!value) throw new Error('useI18n doit être utilisé dans I18nProvider');
+  if (!value) throw new Error('useI18n must be used inside I18nProvider');
   return value;
 }
 

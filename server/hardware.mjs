@@ -2,7 +2,7 @@ import os from 'node:os';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-// Bande passante memoire (GB/s) : sert a estimer les tokens/s.
+// Memory bandwidth (GB/s): used to estimate tokens/s.
 const BANDWIDTH = [
   [/m4 max/i, 546], [/m4 pro/i, 273], [/m4/i, 120],
   [/m3 ultra/i, 800], [/m3 max/i, 400], [/m3 pro/i, 150], [/m3/i, 100],
@@ -59,8 +59,8 @@ function detectApple() {
   return {
     gpuName: brand,
     ramGb,
-    // Hypothese prudente : 70 % de la memoire unifiee utilisable par le GPU
-    // (macOS en autorise davantage, mais le systeme et les applications en occupent).
+    // Cautious assumption: 70 % of unified memory usable by the GPU
+    // (macOS allows more, but the system and applications use some of it).
     vramGb: isApple ? Math.round(ramGb * 0.7 * 10) / 10 : null,
     vramFreeGb: isApple ? Math.round(ramGb * 0.7 * 10) / 10 : null,
     unified: isApple,

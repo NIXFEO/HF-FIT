@@ -41,7 +41,7 @@ function defaultGeom() {
   return { x, y, w, h };
 }
 
-// Disposition cote a cote pour deux fenetres.
+// Side-by-side layout for two windows.
 function tileTwo(list) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -102,7 +102,7 @@ export default function App() {
     try {
       const d = await api.events();
       setEvents(d.events || []);
-    } catch { /* silencieux */ }
+    } catch { /* silent */ }
   }, []);
 
   const loadState = useCallback(async () => {
@@ -146,7 +146,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters.verdict, filters.sort, filters.task, q]);
 
-  // Suivi du scan en cours.
+  // Track the running scan.
   useEffect(() => {
     if (!scan?.running) return;
     const timer = setInterval(async () => {
@@ -159,7 +159,7 @@ export default function App() {
           if (s.error) toast(s.error, 'err');
           else if (s.found) toast(s.found === 1 ? t('scan.foundOne', { count: s.found }) : t('scan.foundMany', { count: s.found }), 'ok');
         }
-      } catch { /* on retente */ }
+      } catch { /* retry on next tick */ }
     }, 1200);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -310,7 +310,7 @@ export default function App() {
     setWins([...wins, { id: 'compare', kind: 'compare', ids: compareIds, ...geom, z: ++zRef.current, minimized: false }]);
   }
 
-  // Met à jour la fenêtre de comparaison si la sélection change.
+  // Update the comparison window when the selection changes.
   useEffect(() => {
     if (compareIds.length !== 2) return;
     setWins((ws) => (ws.some((w) => w.kind === 'compare')
@@ -319,7 +319,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [compareIds]);
 
-  // Memoire de la derniere geometrie (debounce).
+  // Remember the last window geometry (debounced).
   useEffect(() => {
     if (!wins.length) return;
     const w = wins.find((x) => x.id === focusedId) || wins[wins.length - 1];
@@ -330,7 +330,7 @@ export default function App() {
     return () => clearTimeout(geomTimer.current);
   }, [wins, focusedId]);
 
-  // Echap ferme la fenetre active.
+  // Escape closes the active window.
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape' && focusedId) closeWin(focusedId);
@@ -340,7 +340,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusedId]);
 
-  // Garde les fenetres dans le viewport au redimensionnement.
+  // Keep windows inside the viewport on resize.
   useEffect(() => {
     const onResize = () => {
       setWins((ws) => ws.map((w) => ({

@@ -107,13 +107,13 @@ async function withDetails(client, models, limit = models.length, onProgress) {
   const out = await mapLimit(slice, 4, async (m) => {
     try {
       const d = await client.detail(m.id);
-      // config.json (du depot ou de son modele de base) : sans lui, pas de cache KV exact.
+      // config.json (of the repository or its base model): without it, no exact KV cache.
       const { config, from } = client.configFor
         ? await client.configFor(m.id, d.tags || m.tags || [])
         : { config: null, from: null };
       const n = normalize(m, d, config);
       if (!config) {
-        // Ne pas ecraser une config deja lue lors d'un passage precedent.
+        // Do not overwrite a config already read during an earlier pass.
         const prev = getModel(m.id)?.config;
         if (prev?.num_hidden_layers) n.config = { ...prev, ...n.config };
       }
@@ -186,7 +186,7 @@ export async function runScan({ mode = 'new', query = null, locale = FALLBACK_LO
     }
 
     if (mode === 'backfill') {
-      // Rattrapage : fiches lues avant la lecture de config.json et des tailles reelles.
+      // Backfill: records read before config.json and real sizes were read.
       const pending = getModels()
         .filter((m) => !m.detailError && !m.configAt)
         .sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
@@ -194,7 +194,7 @@ export async function runScan({ mode = 'new', query = null, locale = FALLBACK_LO
       status.total = batch.length;
       setPhase('scan.backfill', { done: batch.length, total: pending.length }, lang);
       const detailed = await withDetails(hf, batch, batch.length, () => { status.done += 1; });
-      // Une fiche en erreur garde ses donnees : elle sera retentee au prochain lot.
+      // A failed record keeps its data: it will be retried in the next batch.
       const ok = detailed.filter((m) => !m.detailError);
       upsertModels(ok);
       const failed = detailed.length - ok.length;
@@ -288,7 +288,7 @@ export async function runScan({ mode = 'new', query = null, locale = FALLBACK_LO
           meta.lastErrorKey = null;
           meta.lastErrorVars = null;
         } else {
-          // Ne pas avancer le watermark : le prochain passage retentera tout.
+          // Do not move the watermark: the next pass will retry everything.
           meta.lastError = status.error;
           meta.lastErrorKey = status.errorKey;
           meta.lastErrorVars = status.errorVars;
@@ -374,7 +374,7 @@ export async function runScan({ mode = 'new', query = null, locale = FALLBACK_LO
     try {
       updateMeta(metaError());
     } catch {
-      // Si le stockage est indisponible, le statut en memoire fait foi.
+      // If storage is unavailable, the in-memory status is authoritative.
     }
     finishScan();
     return { error: status.error };
@@ -405,7 +405,7 @@ export function schedule() {
       .catch(() => {});
   }, ms);
   timer.unref?.();
-  // Premier scan si la base est vide ou trop vieille.
+  // First scan if the store is empty or too old.
   const st = load();
   const last = st.meta.lastScanAt ? new Date(st.meta.lastScanAt).getTime() : 0;
   if (Date.now() - last > ms) {

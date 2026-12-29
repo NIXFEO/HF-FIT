@@ -48,7 +48,7 @@ function fakeDetail(model) {
 }
 
 function installFake({ items = [raw()], complete = true, error = null, config = FAKE_CONFIG } = {}) {
-  // Aucun appel reseau : config.json est simule comme le reste.
+  // No network call: config.json is simulated like everything else.
   configCalls = [];
   HFClient.prototype.config = async (id) => {
     configCalls.push(id);

@@ -52,7 +52,7 @@ export default function LocalView({ state, onImported, onOpen, toast }) {
       setResult(data);
       if (data.failed) toast(t('local.importedErrors', { imported: data.imported, failed: data.failed }), 'err');
       else toast(t(data.imported === 1 ? 'local.importedToastOne' : 'local.importedToastMany', { count: data.imported }), 'ok');
-      try { await onImported?.(); } catch { /* le catalogue sera recharge au prochain passage */ }
+      try { await onImported?.(); } catch { /* the catalog will reload on the next pass */ }
       await load(true);
     } catch (e) {
       setError(e.message);

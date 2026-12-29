@@ -18,7 +18,7 @@ function printStatus() {
     console.log(`\n  HF Fit — ${m.name}`);
     console.log(`  ${m.gpuName || m.cpu} · ${m.ramGb} GB RAM · ${m.vramGb} GB VRAM · ${m.bandwidthGbps} GB/s`);
   } else {
-    // La machine locale est detectee au demarrage du serveur.
+    // The local machine is detected when the server starts.
     console.log('\n  HF Fit — machine not detected yet: run `npm start` once.');
   }
   console.log(`  Known models : ${Object.keys(st.models).length} · Watchlist: ${st.watch.length} · Unread: ${unread}`);

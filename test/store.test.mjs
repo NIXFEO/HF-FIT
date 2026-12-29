@@ -46,8 +46,8 @@ test('settings persist while the token stays in the secret file', () => {
 
   const secret = JSON.parse(fs.readFileSync(SECRET_FILE, 'utf8'));
   assert.equal(secret.token, 'hf_<test-secret>');
-  // Les droits POSIX n'existent pas sous Windows (stat y renvoie 0o666) :
-  // le fichier y est protege par les droits du profil utilisateur.
+  // Windows has no POSIX permissions (stat reports 0o666 there):
+  // the file is protected by the user profile permissions instead.
   if (process.platform !== 'win32') {
     assert.equal(fs.statSync(SECRET_FILE).mode & 0o777, 0o600);
     assert.equal(fs.statSync(DATA_FILE).mode & 0o777, 0o600);
@@ -115,7 +115,7 @@ test('concurrent processes do not lose updates and release the lock', async () =
     { env: { ...process.env }, timeout: 30_000 },
   )));
 
-  // load() doit reprendre l'etat ecrit par les autres processus.
+  // load() must pick up the state written by other processes.
   assert.equal(load().meta.counter, 100);
   assert.equal(readDisk().meta.counter, 100);
   assert.equal(fs.existsSync(path.join(DATA_DIR, 'store.lock')), false);

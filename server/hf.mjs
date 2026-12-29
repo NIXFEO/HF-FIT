@@ -3,7 +3,7 @@ const API = `${SITE}/api`;
 
 import { FALLBACK_LOCALE, localizedError } from './i18n.mjs';
 
-// Ordre important : les formes longues d'abord, sinon Q8_0 est lu comme Q8.
+// Order matters: longer forms first, otherwise Q8_0 is read as Q8.
 const QUANT_RE = /(?:^|[-_.])(IQ\d+_[A-Z]+|(?:PT|P)?Q\d+_K(?:_[A-Z]+)?|(?:PT|P)?Q\d+_\d+|Q\d+|BF16|FP?16|FP?32)(?=[-_.]|$)/i;
 const SHARD_RE = /-\d{5}-of-\d{5}$/i;
 const NOT_A_MODEL_RE = /mmproj|lora|adapter|imatrix/i;
@@ -21,7 +21,7 @@ function nextApiPath(link) {
     const m = /<([^>]+)>\s*;\s*rel="?next"?/i.exec(part.trim());
     if (!m) continue;
     const url = new URL(m[1], base);
-    // Ne jamais transmettre le token a une autre origine.
+    // Never send the token to another origin.
     if (url.origin !== base.origin || !url.pathname.startsWith('/api/')) return null;
     return `${url.pathname.slice('/api'.length)}${url.search}`;
   }
@@ -106,8 +106,8 @@ export class HFClient {
   }
 
   /**
-   * config.json du depot (couches, tetes, contexte) : l'API /models ne les donne pas.
-   * Retourne null quand le fichier est absent ou inaccessible.
+   * The repository's config.json (layers, heads, context): the /models API does not return them.
+   * Returns null when the file is missing or inaccessible.
    */
   async config(id) {
     const key = `config:${id}`;
@@ -134,7 +134,7 @@ export class HFClient {
   }
 
   /**
-   * Config du depot, sinon celle du modele de base (depots GGUF sans config.json).
+   * The repository's config, otherwise the base model's (GGUF repositories without config.json).
    */
   async configFor(id, tags = []) {
     const own = await this.config(id);
@@ -206,7 +206,7 @@ const CONFIG_KEYS = [
 
 export function extractConfig(detail, configJson = null) {
   const root = { ...(detail?.config || {}), ...(configJson || {}) };
-  // Certains modeles imbriquent la config du LLM (Gemma, multimodal, MoE).
+  // Some models nest the LLM config (Gemma, multimodal, MoE).
   const nested = root.text_config || root.llm_config || root.language_config || {};
   const c = { ...root, ...nested };
   const keep = {};
@@ -233,8 +233,8 @@ export function extractQuants(detail) {
     total += size;
     if (/\.safetensors$/i.test(name) && !NOT_A_MODEL_RE.test(name)) weightBytes += size;
     if (!/\.gguf$/i.test(name) || NOT_A_MODEL_RE.test(name)) continue;
-    // Seuls les fragments -00001-of-00003 d'un meme fichier se cumulent :
-    // deux fichiers distincts de meme quantification restent deux variantes.
+    // Only the -00001-of-00003 shards of one file add up:
+    // two distinct files with the same quantization stay two variants.
     const stem = name.replace(/\.gguf$/i, '').replace(SHARD_RE, '');
     const prev = groups.get(stem) || { label: quantLabel(name), bytes: 0, file: name.split('/').pop() };
     prev.bytes += size;

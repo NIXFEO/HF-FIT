@@ -1,7 +1,7 @@
-let currentLocale = 'fr';
+let currentLocale = 'en';
 
 export function normalizeApiLocale(value) {
-  return String(value || '').toLowerCase().startsWith('en') ? 'en' : 'fr';
+  return String(value || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
 }
 
 export function setApiLocale(value) {
@@ -74,7 +74,7 @@ export function num(n) {
 
 export function frNum(n, digits = 1, locale = currentLocale) {
   if (n == null || Number.isNaN(Number(n))) return '?';
-  // Compatibilite avec les appels historiques frNum(valeur, locale).
+  // Compatibility with the older frNum(value, locale) calls.
   if (typeof digits === 'string') {
     locale = digits;
     digits = 1;

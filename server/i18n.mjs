@@ -1,12 +1,12 @@
-// Localisation serveur : anglais par defaut, francais sur Accept-Language.
-// Les valeurs techniques (cles de verdict, kvSource, kinds) ne sont jamais traduites.
+// Server localization: English by default, French through Accept-Language.
+// Technical values (verdict keys, kvSource, kinds) are never translated.
 
 export const SERVER_LOCALES = ['en', 'fr'];
 export const FALLBACK_LOCALE = 'en';
 
 const messages = {
   fr: {
-    // API et erreurs generales
+    // API and general errors
     'error.internal': 'Erreur interne',
     'error.hostNotAllowed': 'Hote non autorise',
     'error.requestNotAllowed': 'Requete non autorisee',
@@ -34,7 +34,7 @@ const messages = {
     'error.queryEmpty': 'Requete vide',
     'notify.test': 'Les notifications fonctionnent.',
 
-    // Compatibilite
+    // Fit
     'params.unknown': 'taille ?',
     'params.billion': 'Md',
     'fit.unknownSize': 'Taille inconnue',
@@ -102,14 +102,14 @@ const messages = {
     'validate.refreshInvalid': 'Champ refresh invalide',
     'validate.limitInvalid': 'Limite invalide',
 
-    // Client Hugging Face
+    // Hugging Face client
     'hf.unreachable': 'Hugging Face injoignable : {message}',
     'hf.tokenInvalid': 'Token Hugging Face invalide (401). Verifie le token dans Reglages.',
     'hf.forbidden': 'Acces refuse (403). Le modele est peut-etre protege.',
     'hf.rateLimited': 'Limite de requetes Hugging Face (429). Reessaie dans une minute.',
     'hf.httpStatus': 'Hugging Face a repondu {status}',
 
-    // Inventaire local
+    // Local inventory
     'local.timeout': 'delai depasse',
     'local.unavailable': 'indisponible',
     'local.fetchUnavailable': 'fetch indisponible',
@@ -274,7 +274,7 @@ export function normalizeLocale(value) {
   return raw.startsWith('fr') ? 'fr' : FALLBACK_LOCALE;
 }
 
-/** Negocie Accept-Language : premiere langue supportee par poids, sinon anglais. */
+/** Negotiates Accept-Language: first supported language by weight, otherwise English. */
 export function localeFromHeader(header) {
   const raw = Array.isArray(header) ? header.join(',') : String(header || '');
   if (!raw.trim()) return FALLBACK_LOCALE;

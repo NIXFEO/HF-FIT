@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Mesure la qualite du moteur de compatibilite sur le catalogue local.
-// Lecture seule : ne modifie ni data/store.json ni le reseau.
+// Measures the quality of the compatibility engine on the local catalog.
+// Read-only: touches neither data/store.json nor the network.
 //
-//   node scripts/calibrate.mjs            resume lisible
-//   node scripts/calibrate.mjs --json     meme contenu en JSON
+//   node scripts/calibrate.mjs            readable summary
+//   node scripts/calibrate.mjs --json     same content as JSON
 
 import { load, getModels } from '../server/store.mjs';
 import { computeFit } from '../server/fit.mjs';
@@ -58,7 +58,7 @@ for (const model of models) {
     }
   }
 
-  // Ecart entre la taille annoncee des poids natifs et la taille reelle sur le depot.
+  // Gap between the announced size of the native weights and the real size in the repository.
   const format = model.format;
   const real = model.weightBytes ?? (format === 'MLX' ? model.repoBytes : null);
   if (real && gaps[format]) {

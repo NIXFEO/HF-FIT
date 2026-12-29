@@ -1,4 +1,4 @@
-// Moteur de compatibilite : combien de memoire il faut, et est-ce que ca passe.
+// Compatibility engine: how much memory is needed, and whether it fits.
 
 import { FALLBACK_LOCALE, serverT } from './i18n.mjs';
 
@@ -23,8 +23,8 @@ export const QUANT_BITS = {
   int8: 8.5,
 };
 
-// Ordre de qualite, de la reference la plus fidele vers la plus compressee.
-// Les cles sont normalisees en minuscules par quantKey().
+// Quality order, from the most faithful reference to the most compressed.
+// Keys are normalized to lowercase by quantKey().
 const QUALITY_ORDER = [
   'fp32', 'bf16', 'fp16', 'mlx-8bit', 'q8_k_l', 'q8_k', 'q8_0', 'int8',
   'q6_k_l', 'q6_k', 'q6_k_m', 'q6_k_s', 'mlx-6bit',
@@ -49,7 +49,7 @@ const LABEL = {
   iq2_xxs: 'IQ2_XXS', iq1_m: 'IQ1_M', iq1_s: 'IQ1_S',
 };
 
-// Les anciens enregistrements du catalogue portent Q8 / Q4 / Q5 pour Q8_0 / Q4_0 / Q5_0.
+// Older catalog records use Q8 / Q4 / Q5 for Q8_0 / Q4_0 / Q5_0.
 const QUANT_ALIASES = {
   f16: 'fp16', f32: 'fp32', float16: 'fp16', float32: 'fp32', bfloat16: 'bf16',
   q8: 'q8_0', q5: 'q5_0', q4: 'q4_0',
@@ -67,7 +67,7 @@ function isMlxModel(model) {
   return /mlx/i.test(model.id || '') || (model.tags || []).includes('mlx');
 }
 
-/** Bits par parametre d'un depot MLX : nom, puis config, puis taille reelle. */
+/** Bits per parameter of an MLX repository: name, then config, then real size. */
 function mlxBits(model, bytes, params) {
   const named = /(?:^|[-_])(\d{1,2})[-_]?bits?(?![a-z])/i.exec(model.id || '');
   if (named && Number(named[1]) >= 2 && Number(named[1]) <= 16) return Number(named[1]);
@@ -81,8 +81,8 @@ function mlxBits(model, bytes, params) {
 }
 
 /**
- * Taille des poids dans leur format d'origine. La taille des fichiers prime
- * toujours sur un calcul parametres x bits : un depot peut melanger les precisions.
+ * Size of the weights in their original format. File sizes always win over a
+ * parameters x bits calculation: a repository can mix precisions.
  */
 function nativeWeights(model, params) {
   if (Number(model.weightBytes) > 0) return { bytes: Number(model.weightBytes), exact: true };
@@ -90,16 +90,16 @@ function nativeWeights(model, params) {
   const bits = model.dtype && QUANT_BITS[dtype] ? QUANT_BITS[dtype] : 16;
   const estimate = params ? Math.round(params * (bits / 8)) : null;
   const repo = Number(model.repoBytes) || 0;
-  // Enregistrement ancien, sans weightBytes : le depot entier borne les poids par le haut.
-  // Sans nombre de parametres, on ne s'y fie que pour un depot MLX de taille credible
-  // (un adaptateur LoRA ou un depot sans poids ne doit pas passer pour un modele).
+  // Older record without weightBytes: the whole repository is an upper bound for the weights.
+  // Without a parameter count, it is only trusted for an MLX repository of credible size
+  // (a LoRA adapter or a repository without weights must not pass for a model).
   const trustRepo = estimate ? (isMlxModel(model) || repo < estimate) : (isMlxModel(model) && repo >= 100 * 1024 ** 2);
   if (repo > 0 && trustRepo) return { bytes: repo, exact: true };
   if (estimate) return { bytes: estimate, exact: false };
   return null;
 }
 
-/** Part des parametres lus a chaque token pour un MoE nomme "37B-A4B". */
+/** Share of parameters read at each token for a MoE named "37B-A4B". */
 export function activeRatio(model, params) {
   const m = /(?:^|[-_])A(\d+(?:\.\d+)?)B(?![a-z])/i.exec(model.id || '');
   if (m && params) {
@@ -107,7 +107,7 @@ export function activeRatio(model, params) {
     if (ratio > 0 && ratio < 1) return ratio;
     return 1;
   }
-  // MoE sans indication de taille active : la vitesse ne peut pas etre estimee.
+  // MoE without an active size: the speed cannot be estimated.
   if (Number(model.config?.num_experts) > 1) return null;
   return 1;
 }
@@ -120,7 +120,7 @@ function qualityIndex(key) {
 function compareQuality(a, b) {
   const ai = QUALITY_ORDER.indexOf(a.key);
   const bi = QUALITY_ORDER.indexOf(b.key);
-  // Pour une cle inconnue, un fichier plus gros est generalement plus fidele.
+  // For an unknown key, a larger file is usually more faithful.
   if (ai === -1 && bi === -1) return b.bytes - a.bytes;
   if (ai === -1) return 1;
   if (bi === -1) return -1;
@@ -134,13 +134,13 @@ function kvCacheBytes(config, contextTokens) {
   if (!layers || !hidden || !heads) return null;
   const kvHeads = Number(config?.num_key_value_heads) || heads;
   const headDim = Number(config?.head_dim) || hidden / heads;
-  // K + V, bf16 (2 octets)
+  // K + V, bf16 (2 bytes)
   return 2 * layers * kvHeads * headDim * contextTokens * 2;
 }
 
 /**
- * Repli sans config.json : octets de cache KV par token, cale sur des
- * architectures courantes (1 Md ~45 Ko, 8 Md ~130 Ko, 70 Md ~380 Ko).
+ * Fallback without config.json: KV cache bytes per token, calibrated on
+ * common architectures (1B ~45 KB, 8B ~130 KB, 70B ~380 KB).
  */
 function kvFallbackBytes(params, contextTokens) {
   const billions = Math.max((params || 7e9) / 1e9, 0.05);
@@ -174,7 +174,7 @@ function variantsFor(model, locale) {
     : [];
   const hasRealGguf = quants.length > 0;
 
-  // 1. Fichiers GGUF reels : la taille du fichier est la verite.
+  // 1. Real GGUF files: the file size is the truth.
   for (const q of quants) {
     const named = q.label && q.label !== 'GGUF';
     const key = named ? quantKey(q.label) : `gguf:${q.file || 'fichier'}`;
@@ -188,7 +188,7 @@ function variantsFor(model, locale) {
     });
   }
 
-  // 2. Poids d'origine (safetensors) quand le depot n'est pas un depot GGUF.
+  // 2. Original weights (safetensors) when the repository is not a GGUF repository.
   const isMlx = isMlxModel(model);
   const native = hasRealGguf ? null : nativeWeights(model, params);
   if (native && isMlx) {
@@ -209,7 +209,7 @@ function variantsFor(model, locale) {
     const dtype = quantKey(model.dtype);
     const declared = model.dtype && QUANT_BITS[dtype] ? dtype : null;
     const measuredBits = params ? (native.bytes * 8) / params : null;
-    // Le dtype annonce ne vaut que s'il correspond a la taille reelle (a 15 % pres).
+    // The announced dtype only counts if it matches the real size (within 15 %).
     const matches = declared && (!measuredBits || Math.abs(measuredBits / QUANT_BITS[declared] - 1) <= 0.15);
     const key = matches ? declared : measuredBits ? 'natif' : 'bf16';
     out.push({
@@ -223,7 +223,7 @@ function variantsFor(model, locale) {
       exact: native.exact,
       format: model.format || 'Transformers',
     });
-    // 3. Versions quantifiees estimees, seulement si elles sont plus legeres que l'original.
+    // 3. Estimated quantized versions, only if they are lighter than the original.
     if (params) {
       for (const q of ['q8_0', 'q6_k', 'q5_k_m', 'q4_k_m', 'q3_k_m']) {
         const bytes = Math.round(params * (QUANT_BITS[q] / 8));
@@ -233,7 +233,7 @@ function variantsFor(model, locale) {
     }
   }
 
-  // Dedupe par cle : une mesure reelle prime sur une estimation.
+  // Dedupe by key: a real measurement wins over an estimate.
   const seen = new Map();
   for (const v of out) {
     const prev = seen.get(v.key);
@@ -253,7 +253,7 @@ function tierFor(memGb, machine) {
   if (vram > 0 && memGb <= usable) return 'gpu';
   if (vram > 0 && memGb <= vram * 1.03) return 'tight';
   if (unified) {
-    // Memoire unifiee : le GPU peut deborder sur la RAM sans copie.
+    // Unified memory: the GPU can spill into RAM without copying.
     if (vram > 0 && memGb <= ram * 0.85) return 'shared';
   }
   if (vram > 0 && ram > 0 && memGb <= vram + ram * 0.7) return 'hybrid';
@@ -276,8 +276,8 @@ export function localizedTiers(locale = FALLBACK_LOCALE) {
   );
 }
 
-// Debit ~ bande passante / octets lus par token. Pour un MoE, seuls les
-// experts actifs sont lus : readGb exclut les poids dormants.
+// Throughput ~ bandwidth / bytes read per token. For a MoE, only the active
+// experts are read: readGb excludes the idle weights.
 function estimateSpeed(readGb, machine, tier) {
   if (readGb == null) return null;
   const memGb = readGb;
@@ -303,7 +303,7 @@ export function computeFit(model, machine, settings = {}, locale = FALLBACK_LOCA
     };
   }
 
-  // Inutile de reserver plus de contexte que le modele n'en accepte.
+  // No point reserving more context than the model accepts.
   const maxContext = Number(model.contextLength) || Number(model.config?.max_position_embeddings) || 0;
   const usedContext = maxContext >= 512 ? Math.min(contextTokens, maxContext) : contextTokens;
   const kv = kvCacheBytes(model.config, usedContext);
