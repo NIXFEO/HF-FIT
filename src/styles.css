@@ -249,21 +249,13 @@ h1, h2, h3, h4 {
 }
 
 .header-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+/* Nixfeo wing: portrait sign (61x101). Height sets the size and width follows,
+   since the brand guide forbids distortion. */
 .header-logo {
-  width: 30px;
+  display: block;
   height: 30px;
-  border-radius: 0;
-  background: var(--yellow);
-  border: 2px solid var(--paper);
-  box-shadow: 3px 3px 0 var(--red);
-  display: grid;
-  place-items: center;
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: 11px;
-  color: var(--ink);
-  letter-spacing: -0.06em;
-  transform: rotate(-2deg);
+  width: auto;
+  flex: none;
 }
 .header-appname {
   font-family: var(--display);

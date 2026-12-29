@@ -7,6 +7,7 @@ All notable changes to HF Fit are listed here. Versions follow [Semantic Version
 ### Changed
 
 - The repository moved to [github.com/NIXFEO/HF-FIT](https://github.com/NIXFEO/HF-FIT): the README, `package.json` and the Source code button in Settings point there. GitHub redirects the old address.
+- The header shows the Nixfeo wing instead of a yellow "HF" square, which could be mistaken for the Hugging Face logo.
 
 ## [0.1.3] - 2026-12-29
 

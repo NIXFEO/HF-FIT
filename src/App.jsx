@@ -369,7 +369,7 @@ export default function App() {
       <div className="shell">
         <header className="app-header">
           <div className="header-brand">
-            <div className="header-logo">HF</div>
+            <img className="header-logo" src="/brand/nixfeo-aile-degrade.svg" alt="" width={18} height={30} />
             <div className="header-appname">HF <span>Fit</span></div>
             <span className="header-badge">v{version}</span>
           </div>
@@ -393,7 +393,7 @@ export default function App() {
     <div className="shell">
       <header className="app-header">
         <div className="header-brand">
-          <div className="header-logo">HF</div>
+          <img className="header-logo" src="/brand/nixfeo-aile-degrade.svg" alt="" width={18} height={30} />
           <div className="header-appname">HF <span>Fit</span></div>
           <span className="header-badge">v{version}</span>
         </div>
