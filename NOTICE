@@ -1,0 +1,16 @@
+HF Fit
+Copyright 2026 NIXFEO OÜ
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The Nixfeo name, the Nixfeo logo (public/brand/, public/favicon.svg) and the
+Nixfeo visual identity are not licensed under the Apache License (see section 6
+of the License). Forks must remove or replace them.
+
+HF Fit is an independent project. It is not affiliated with, endorsed by or
+sponsored by Hugging Face, Inc. "Hugging Face" is a trademark of Hugging Face, Inc.
+
+Bundled fonts (public/fonts/), each under the SIL Open Font License 1.1:
+- Archivo Black — Copyright 2017 The Archivo Black Project Authors
+- Inter — Copyright 2020 The Inter Project Authors
+- Space Mono — Copyright 2016 The Space Mono Project Authors
