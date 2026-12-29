@@ -117,3 +117,34 @@ test('MoE speed uses active parameters, or stays unestimated', () => {
   assert.ok(fu.speedNote);
   assert.ok(Number.isFinite(fu.score));
 });
+
+test('MoE active share comes from config.json when the name does not give it', () => {
+  // config.json and safetensors totals of the real repositories; [min, max] around the published active size.
+  const cases = [
+    ['openai/gpt-oss-20b', 20914757184, { hidden_size: 2880, num_hidden_layers: 24, num_local_experts: 32, experts_per_token: 4, intermediate_size: 2880 }, [3.6e9, 4.5e9]],
+    ['mistralai/Mixtral-8x7B-Instruct-v0.1', 46702792704, { hidden_size: 4096, num_hidden_layers: 32, num_local_experts: 8, num_experts_per_tok: 2, intermediate_size: 14336 }, [12.5e9, 13.5e9]],
+    ['deepseek-ai/DeepSeek-V3', 684489845504, { hidden_size: 7168, num_hidden_layers: 61, n_routed_experts: 256, num_experts_per_tok: 8, moe_intermediate_size: 2048, intermediate_size: 18432, first_k_dense_replace: 3 }, [37e9, 55e9]],
+    ['unsloth/Llama-4-Maverick-17B-128E-Instruct', 401583781376, { hidden_size: 5120, num_hidden_layers: 48, num_local_experts: 128, num_experts_per_tok: 1, intermediate_size: 8192, interleave_moe_layer_step: 2 }, [16e9, 19e9]],
+  ];
+  for (const [id, params, config, [min, max]] of cases) {
+    const active = activeRatio({ id, config }, params) * params;
+    assert.ok(active >= min && active <= max, `${id}: ${(active / 1e9).toFixed(1)} B active`);
+  }
+
+  // Incomplete MoE config: no speed rather than the speed of a dense model.
+  assert.equal(activeRatio({ id: 'org/m', config: { num_local_experts: 8, num_experts_per_tok: 2 } }, 47e9), null);
+  // A dense model keeps a ratio of 1, even with an expert count of 1.
+  assert.equal(activeRatio({ id: 'org/m', config: { num_experts: 1 } }, 8e9), 1);
+
+  const gptOss = {
+    id: 'openai/gpt-oss-20b',
+    params: 20914757184,
+    config: cases[0][2],
+    quants: [{ label: 'Q4_K_M', bytes: 11.8 * GB, file: 'gpt-oss-20b-Q4_K_M.gguf' }],
+  };
+  const dense = { ...gptOss, id: 'org/Dense-21B', config: { hidden_size: 2880, num_hidden_layers: 24 } };
+  const fm = computeFit(gptOss, mac, {});
+  const fd = computeFit(dense, mac, {});
+  assert.ok(fm.best.tokensPerSec > fd.best.tokensPerSec * 3);
+  assert.equal(fm.speedNote, null);
+});

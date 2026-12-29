@@ -200,9 +200,20 @@ export function baseModelId(tags = [], selfId = null) {
 const CONFIG_KEYS = [
   'model_type', 'architectures', 'hidden_size', 'num_hidden_layers',
   'num_attention_heads', 'num_key_value_heads', 'head_dim',
-  'intermediate_size', 'max_position_embeddings', 'num_experts',
+  'intermediate_size', 'max_position_embeddings',
   'vocab_size', 'torch_dtype',
+  // MoE: expert count (Qwen / Mixtral, gpt-oss, Llama 4 / DeepSeek), experts per
+  // token, expert size and the layers that stay dense.
+  'num_experts', 'num_local_experts', 'n_routed_experts',
+  'num_experts_per_tok', 'experts_per_token', 'moe_intermediate_size',
+  'first_k_dense_replace', 'interleave_moe_layer_step', 'decoder_sparse_step',
 ];
+
+/**
+ * Version of the keys above. Bump it when a key is added: `backfill` re-reads the
+ * records saved with an older version.
+ */
+export const CONFIG_VERSION = 2;
 
 export function extractConfig(detail, configJson = null) {
   const root = { ...(detail?.config || {}), ...(configJson || {}) };

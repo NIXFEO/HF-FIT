@@ -110,9 +110,11 @@ memory = weights + KV cache(config, context) + 0.6 GB runtime
 - Usable VRAM: 92 % of dedicated VRAM; on Apple Silicon, 70 % of RAM is treated as VRAM
   (unified memory).
 - **Speed**: `bandwidth / bytes read per token × efficiency` (different efficiency for
-  GPU, unified, hybrid and CPU). For a MoE named `37B-A4B` only the active parameters
-  count; a MoE without a known active size shows no speed. This is an **estimate** of
-  generation speed, not a benchmark.
+  GPU, unified, hybrid and CPU). For a MoE only the active parameters count: taken from
+  the name (`30B-A3B`), otherwise computed from `config.json` (experts per token, expert
+  size, dense layers) for gpt-oss, Mixtral, DeepSeek, Llama 4 and the like. A MoE whose
+  active size cannot be found shows no speed. This is an **estimate** of generation
+  speed, not a benchmark.
 
 ### Measuring the engine
 
@@ -121,8 +123,9 @@ node scripts/calibrate.mjs     # read-only: verdicts, source of sizes and KV cac
 npm run scan -- backfill       # re-reads 300 older records per pass (config.json, sizes)
 ```
 
-Records imported before `config.json` was read keep an estimated KV cache until they are
-backfilled; run `backfill` until it reports `remaining: 0`.
+Records imported by an older version (before `config.json` was read, or before the MoE
+keys were kept) keep their old estimate until they are backfilled; run `backfill` until it
+reports `remaining: 0`. The most downloaded models come first.
 
 ## Automatic watch
 

@@ -119,8 +119,10 @@ mémoire = poids + cache KV(config, contexte) + 0,6 Go de runtime
 - VRAM utilisable : 92 % de la VRAM dédiée ; sur Apple Silicon, 70 % de la RAM est
   considérée comme VRAM (mémoire unifiée).
 - **Vitesse** : `bande_passante / octets lus par token × rendement` (rendement différent
-  pour GPU, mémoire unifiée, hybride et CPU). Pour un MoE nommé `37B-A4B`, seuls les
-  paramètres actifs comptent ; un MoE sans taille active connue n'a pas de vitesse
+  pour GPU, mémoire unifiée, hybride et CPU). Pour un MoE, seuls les paramètres actifs
+  comptent : lus dans le nom (`30B-A3B`), sinon calculés à partir de `config.json`
+  (experts par token, taille des experts, couches denses) pour gpt-oss, Mixtral,
+  DeepSeek, Llama 4, etc. Un MoE dont la taille active reste inconnue n'a pas de vitesse
   affichée. C'est une **estimation** de génération, pas un benchmark.
 
 ### Mesurer le moteur
@@ -130,8 +132,10 @@ node scripts/calibrate.mjs     # lecture seule : verdicts, source des tailles et
 npm run scan -- backfill       # relit 300 fiches anciennes par passage (config.json, tailles)
 ```
 
-Les fiches importées avant la lecture de `config.json` gardent un cache KV estimé tant
-qu'elles n'ont pas été rattrapées ; relancez `backfill` jusqu'à `remaining: 0`.
+Les fiches importées par une version plus ancienne (avant la lecture de `config.json`, ou
+avant que les clés MoE soient gardées) gardent leur ancienne estimation tant qu'elles
+n'ont pas été rattrapées ; relancez `backfill` jusqu'à `remaining: 0`. Les modèles les
+plus téléchargés passent en premier.
 
 ## Veille automatique
 

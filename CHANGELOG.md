@@ -2,6 +2,16 @@
 
 All notable changes to HF Fit are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Speed of MoE models whose name does not give the active size (gpt-oss, Mixtral, DeepSeek, Llama 4...). Only `num_experts` was read from `config.json`, so these models were estimated as dense ones: on an M4 Pro with 24 GB, gpt-oss-20b was estimated at about 17 tok/s; it is now about 64. The active share is now computed from the expert count, experts per token, expert size and dense layers. A MoE whose `config.json` is incomplete still shows no speed rather than a wrong one.
+
+### Changed
+
+- `npm run scan -- backfill` also re-reads records saved by an older version, so existing catalogs get the MoE keys. Run it until it reports `remaining: 0`.
+
 ## [0.1.2] - 2026-12-29
 
 ### Changed

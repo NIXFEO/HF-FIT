@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { HFClient, normalize, mapLimit } from './hf.mjs';
+import { CONFIG_VERSION, HFClient, normalize, mapLimit } from './hf.mjs';
 import { FALLBACK_LOCALE, normalizeLocale, serverT } from './i18n.mjs';
 import {
   addEvents, getModel, getModels, getSettings, load, updateMeta, upsertModels,
@@ -118,7 +118,7 @@ async function withDetails(client, models, limit = models.length, onProgress) {
         if (prev?.num_hidden_layers) n.config = { ...prev, ...n.config };
       }
       onProgress?.();
-      return { ...n, configFrom: from, configAt: new Date().toISOString(), detailError: null };
+      return { ...n, configFrom: from, configAt: new Date().toISOString(), configVersion: CONFIG_VERSION, detailError: null };
     } catch (e) {
       onProgress?.();
       return { ...m, detailError: e.message };
@@ -186,9 +186,10 @@ export async function runScan({ mode = 'new', query = null, locale = FALLBACK_LO
     }
 
     if (mode === 'backfill') {
-      // Backfill: records read before config.json and real sizes were read.
+      // Backfill: records read before config.json and real sizes were read, or
+      // with an older list of config keys (CONFIG_VERSION).
       const pending = getModels()
-        .filter((m) => !m.detailError && !m.configAt)
+        .filter((m) => !m.detailError && (!m.configAt || (m.configVersion || 1) < CONFIG_VERSION))
         .sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
       const batch = pending.slice(0, BACKFILL_BATCH);
       status.total = batch.length;

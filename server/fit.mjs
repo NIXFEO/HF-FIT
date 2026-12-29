@@ -99,7 +99,43 @@ function nativeWeights(model, params) {
   return null;
 }
 
-/** Share of parameters read at each token for a MoE named "37B-A4B". */
+const EXPERT_COUNT_KEYS = ['num_experts', 'num_local_experts', 'n_routed_experts'];
+const EXPERTS_PER_TOKEN_KEYS = ['num_experts_per_tok', 'experts_per_token'];
+
+function firstPositive(config, keys) {
+  for (const key of keys) {
+    const value = Number(config?.[key]);
+    if (Number.isFinite(value) && value > 0) return value;
+  }
+  return null;
+}
+
+/**
+ * Active share of a MoE from its config.json: the experts left idle at each token
+ * (gate, up and down projections of every MoE layer) are subtracted from the total.
+ * Layers that stay dense are not counted: the first ones on DeepSeek
+ * (first_k_dense_replace), one in two on Llama 4 Maverick (interleave_moe_layer_step).
+ */
+function configActiveRatio(config, params) {
+  const experts = firstPositive(config, EXPERT_COUNT_KEYS);
+  const perToken = firstPositive(config, EXPERTS_PER_TOKEN_KEYS);
+  const hidden = Number(config?.hidden_size);
+  const expertSize = Number(config?.moe_intermediate_size) || Number(config?.intermediate_size);
+  const layers = Number(config?.num_hidden_layers);
+  if (!params || !experts || !perToken || perToken >= experts || !hidden || !expertSize || !layers) return null;
+  const step = Number(config.interleave_moe_layer_step) || Number(config.decoder_sparse_step) || 1;
+  const denseFirst = Number(config.first_k_dense_replace) || 0;
+  const moeLayers = Math.floor(Math.max(layers - denseFirst, 0) / step);
+  const idle = (experts - perToken) * 3 * hidden * expertSize * moeLayers;
+  const ratio = (params - idle) / params;
+  return ratio > 0.01 && ratio < 1 ? ratio : null;
+}
+
+/**
+ * Share of parameters read at each token. A MoE named "37B-A4B" gives it in its
+ * name; otherwise it is computed from config.json (gpt-oss, Mixtral, DeepSeek...).
+ * Returns null for a MoE whose active size stays unknown.
+ */
 export function activeRatio(model, params) {
   const m = /(?:^|[-_])A(\d+(?:\.\d+)?)B(?![a-z])/i.exec(model.id || '');
   if (m && params) {
@@ -107,8 +143,8 @@ export function activeRatio(model, params) {
     if (ratio > 0 && ratio < 1) return ratio;
     return 1;
   }
-  // MoE without an active size: the speed cannot be estimated.
-  if (Number(model.config?.num_experts) > 1) return null;
+  // A MoE whose config.json is incomplete gets null: no speed rather than a wrong one.
+  if ((firstPositive(model.config, EXPERT_COUNT_KEYS) || 0) > 1) return configActiveRatio(model.config, params);
   return 1;
 }
 

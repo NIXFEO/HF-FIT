@@ -81,6 +81,16 @@ test('extractConfig merges config.json, including nested text_config', () => {
   assert.equal(cfg.hidden_size, 2560);
 });
 
+test('extractConfig keeps the MoE keys of every naming scheme', () => {
+  const gptOss = extractConfig(null, { model_type: 'gpt_oss', num_local_experts: 32, experts_per_token: 4, num_experts_per_tok: 4, intermediate_size: 2880 });
+  assert.equal(gptOss.num_local_experts, 32);
+  assert.equal(gptOss.experts_per_token, 4);
+  const deepseek = extractConfig(null, { n_routed_experts: 256, moe_intermediate_size: 2048, first_k_dense_replace: 3, rope_scaling: {} });
+  assert.deepEqual(deepseek, { n_routed_experts: 256, moe_intermediate_size: 2048, first_k_dense_replace: 3 });
+  const llama4 = extractConfig(null, { text_config: { num_local_experts: 128, interleave_moe_layer_step: 2 } });
+  assert.equal(llama4.interleave_moe_layer_step, 2);
+});
+
 test('baseModelId prefers the quantized base and ignores itself and invalid ids', () => {
   assert.equal(baseModelId(['gguf', 'base_model:org/a', 'base_model:quantized:org/b'], 'x/y'), 'org/b');
   assert.equal(baseModelId(['base_model:x/y'], 'x/y'), null);

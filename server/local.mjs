@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { HFClient, mapLimit, normalize } from './hf.mjs';
+import { CONFIG_VERSION, HFClient, mapLimit, normalize } from './hf.mjs';
 import { getModels, getSettings, upsertModels } from './store.mjs';
 import {
   FALLBACK_LOCALE, localizedError, normalizeLocale, serverT,
@@ -480,7 +480,7 @@ export async function importLocalModels({ inventory = null, hfClient = null, lim
       const { config, from } = hf.configFor
         ? await hf.configFor(id, raw.tags || [])
         : { config: null, from: null };
-      const model = { ...normalize(raw, raw, config), configFrom: from, configAt: new Date().toISOString() };
+      const model = { ...normalize(raw, raw, config), configFrom: from, configAt: new Date().toISOString(), configVersion: CONFIG_VERSION };
       return { id, model };
     } catch (error) {
       return { id, error: localized(error, lang) };

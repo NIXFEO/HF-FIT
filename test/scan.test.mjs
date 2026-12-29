@@ -8,7 +8,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'hf-fit-scan-'));
 process.env.HFFIT_DATA_DIR = path.join(TMP, 'data');
 process.env.HFFIT_CONFIG_DIR = path.join(TMP, 'config');
 
-const { HFClient } = await import('../server/hf.mjs');
+const { CONFIG_VERSION, HFClient } = await import('../server/hf.mjs');
 const { runScan, scanStatus } = await import('../server/scan.mjs');
 const store = await import('../server/store.mjs');
 const { getModel, load, updateMeta, updateState } = store;
@@ -188,16 +188,19 @@ test('a GGUF repository falls back to the config of its base model', async () =>
   assert.deepEqual(configCalls, ['acme/model-GGUF', 'acme/base']);
 });
 
-test('backfill refreshes only records read before config.json, and keeps failures', async () => {
+test('backfill refreshes records read before config.json or with older config keys, and keeps failures', async () => {
   updateState((draft) => {
     draft.models['acme/old'] = { id: 'acme/old', author: 'acme', params: 5, downloads: 10 };
-    draft.models['acme/done'] = { id: 'acme/done', author: 'acme', configAt: '2026-01-01T00:00:00.000Z' };
+    draft.models['acme/stale'] = { id: 'acme/stale', author: 'acme', downloads: 5, configAt: '2026-01-01T00:00:00.000Z' };
+    draft.models['acme/done'] = { id: 'acme/done', author: 'acme', configAt: '2026-01-01T00:00:00.000Z', configVersion: CONFIG_VERSION };
   });
   installFake({ config: null });
   const result = await runScan({ mode: 'backfill' });
-  assert.deepEqual(result, { updated: 1, failed: 0, remaining: 0 });
+  assert.deepEqual(result, { updated: 2, failed: 0, remaining: 0 });
   assert.ok(getModel('acme/old').configAt);
   assert.equal(getModel('acme/old').configFrom, null);
+  assert.equal(getModel('acme/old').configVersion, CONFIG_VERSION);
+  assert.equal(getModel('acme/stale').configVersion, CONFIG_VERSION);
   assert.equal(getModel('acme/done').configAt, '2026-01-01T00:00:00.000Z');
   assert.equal(scanStatus().running, false);
 
