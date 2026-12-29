@@ -8,6 +8,7 @@ All notable changes to HF Fit are listed here. Versions follow [Semantic Version
 
 - The repository moved to [github.com/NIXFEO/HF-FIT](https://github.com/NIXFEO/HF-FIT): the README, `package.json` and the Source code button in Settings point there. GitHub redirects the old address.
 - The header shows the Nixfeo wing instead of a yellow "HF" square, which could be mistaken for the Hugging Face logo.
+- The README screenshot shows the v0.1.3 estimates (gpt-oss-20b at about 64 tok/s on an M4 Pro with 24 GB, instead of 17) and the new header.
 
 ## [0.1.3] - 2026-12-29
 
