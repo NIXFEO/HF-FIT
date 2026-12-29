@@ -140,8 +140,8 @@ test('native weights use the real size when the declared dtype disagrees', () =>
   // Real case: 1,105B parameters announced as f32, 583 GB in the repository.
   const model = { id: 'Amazon-FMR/Ergo', format: 'Transformers', params: 1105550933760, dtype: 'f32', repoBytes: 583.1 * GB };
   const fit = computeFit(model, big, { quantPreference: 'quality' });
-  const native = variant(fit, 'natif');
-  assert.ok(native, 'variante native attendue');
+  const native = variant(fit, 'native');
+  assert.ok(native, 'native variant expected');
   assert.equal(native.downloadGb, 583.1);
   assert.equal(variant(fit, 'fp32'), undefined);
   // No estimated quantization heavier than the original.

@@ -241,7 +241,7 @@ function variantsFor(model, locale) {
   // 1. Real GGUF files: the file size is the truth.
   for (const q of quants) {
     const named = q.label && q.label !== 'GGUF';
-    const key = named ? quantKey(q.label) : `gguf:${q.file || 'fichier'}`;
+    const key = named ? quantKey(q.label) : `gguf:${q.file || 'file'}`;
     out.push({
       key,
       label: named ? (LABEL[key] || key.toUpperCase()) : 'GGUF',
@@ -275,7 +275,7 @@ function variantsFor(model, locale) {
     const measuredBits = params ? (native.bytes * 8) / params : null;
     // The announced dtype only counts if it matches the real size (within 15 %).
     const matches = declared && (!measuredBits || Math.abs(measuredBits / QUANT_BITS[declared] - 1) <= 0.15);
-    const key = matches ? declared : measuredBits ? 'natif' : 'bf16';
+    const key = matches ? declared : measuredBits ? 'native' : 'bf16';
     out.push({
       key,
       label: matches
