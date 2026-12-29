@@ -21,7 +21,7 @@ telemetry, nothing leaves your machine except calls to the Hugging Face API.
 Requires **Node.js 22** or later.
 
 ```
-git clone https://github.com/nixfeo-root/HF-FIT.git
+git clone https://github.com/NIXFEO/HF-FIT.git
 cd HF-FIT
 npm install
 npm run build

@@ -6,13 +6,13 @@
   "description": "Which Hugging Face models run on which machine — compatibility, speed estimates and new-release alerts. Local web app.",
   "license": "Apache-2.0",
   "author": "NIXFEO OÜ (https://nixfeo.com)",
-  "homepage": "https://github.com/nixfeo-root/HF-FIT#readme",
+  "homepage": "https://github.com/NIXFEO/HF-FIT#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nixfeo-root/HF-FIT.git"
+    "url": "git+https://github.com/NIXFEO/HF-FIT.git"
   },
   "bugs": {
-    "url": "https://github.com/nixfeo-root/HF-FIT/issues"
+    "url": "https://github.com/NIXFEO/HF-FIT/issues"
   },
   "keywords": [
     "hugging-face",

@@ -24,7 +24,7 @@ Hugging Face.
 Il faut **Node.js 22** ou plus récent.
 
 ```
-git clone https://github.com/nixfeo-root/HF-FIT.git
+git clone https://github.com/NIXFEO/HF-FIT.git
 cd HF-FIT
 npm install
 npm run build

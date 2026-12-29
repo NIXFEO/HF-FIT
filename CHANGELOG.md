@@ -2,6 +2,12 @@
 
 All notable changes to HF Fit are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The repository moved to [github.com/NIXFEO/HF-FIT](https://github.com/NIXFEO/HF-FIT): the README, `package.json` and the Source code button in Settings point there. GitHub redirects the old address.
+
 ## [0.1.3] - 2026-12-29
 
 ### Fixed

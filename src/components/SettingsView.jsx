@@ -235,7 +235,7 @@ export default function SettingsView({ state, onSave, onTest, onMachine, toast }
           <h3>{t('settings.aboutTitle')}</h3>
           <p className="hint">{t('settings.aboutBody')}</p>
           <div className="inline">
-            <a className="btn small" href="https://github.com/nixfeo-root/HF-FIT" target="_blank" rel="noopener noreferrer">
+            <a className="btn small" href="https://github.com/NIXFEO/HF-FIT" target="_blank" rel="noopener noreferrer">
               <Icon name="external" size={13} /> {t('settings.aboutSource')}
             </a>
             <a className="btn small" href="https://nixfeo.com" target="_blank" rel="noopener noreferrer">
