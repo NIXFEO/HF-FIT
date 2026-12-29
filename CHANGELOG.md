@@ -7,6 +7,7 @@ All notable changes to HF Fit are listed here. Versions follow [Semantic Version
 ### Fixed
 
 - Speed of MoE models whose name does not give the active size (gpt-oss, Mixtral, DeepSeek, Llama 4...). Only `num_experts` was read from `config.json`, so these models were estimated as dense ones: on an M4 Pro with 24 GB, gpt-oss-20b was estimated at about 17 tok/s; it is now about 64. The active share is now computed from the expert count, experts per token, expert size and dense layers. A MoE whose `config.json` is incomplete still shows no speed rather than a wrong one.
+- `npm test` failed on a machine with LM Studio installed: an LM Studio folder set in `HFFIT_LMSTUDIO_MODELS_DIR` or `LM_STUDIO_MODELS_DIR` that did not exist fell back to `~/.lmstudio/models`. A folder set in the environment now replaces the usual locations, as documented.
 
 ### Changed
 

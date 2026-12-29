@@ -272,15 +272,18 @@ export async function detectOllama(options = {}) {
   };
 }
 
+/**
+ * LM Studio models folders, in order. A folder set in the environment replaces the
+ * usual locations, even when it does not exist (like OLLAMA_MODELS).
+ */
+export function lmStudioModelsDirs(env = process.env, home = os.homedir()) {
+  const explicit = [env.HFFIT_LMSTUDIO_MODELS_DIR, env.LM_STUDIO_MODELS_DIR].filter(Boolean);
+  if (explicit.length) return explicit;
+  return [path.join(home, '.lmstudio', 'models'), path.join(home, '.cache', 'lm-studio', 'models')];
+}
+
 function lmStudioDiskModels(rootDir) {
-  const candidates = rootDir
-    ? [rootDir]
-    : [
-        process.env.HFFIT_LMSTUDIO_MODELS_DIR,
-        process.env.LM_STUDIO_MODELS_DIR,
-        path.join(os.homedir(), '.lmstudio', 'models'),
-        path.join(os.homedir(), '.cache', 'lm-studio', 'models'),
-      ].filter(Boolean);
+  const candidates = rootDir ? [rootDir] : lmStudioModelsDirs();
   const root = candidates.find((candidate) => {
     try { return fs.statSync(candidate).isDirectory(); } catch { return false; }
   });

@@ -214,7 +214,7 @@ POST /api/local/import            # JSON body: { "refresh": true }
 | `HFFIT_OLLAMA_URL`, `OLLAMA_HOST` | `http://127.0.0.1:11434` | Ollama API |
 | `OLLAMA_MODELS` | `~/.ollama/models` | Ollama models folder |
 | `HFFIT_LMSTUDIO_URL` | `http://127.0.0.1:1234` | LM Studio API |
-| `HFFIT_LMSTUDIO_MODELS_DIR`, `LM_STUDIO_MODELS_DIR` | usual locations | LM Studio models folder |
+| `HFFIT_LMSTUDIO_MODELS_DIR`, `LM_STUDIO_MODELS_DIR` | usual locations | LM Studio models folder (replaces the usual locations) |
 
 ## Architecture
 

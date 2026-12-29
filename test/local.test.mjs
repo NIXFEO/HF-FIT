@@ -10,7 +10,7 @@ process.env.HFFIT_CONFIG_DIR = path.join(TMP, 'config');
 
 const {
   associateInstalled, detectLmStudio, detectOllama, importLocalModels,
-  localInventory, parseLmStudioHfId, parseOllamaHfId,
+  lmStudioModelsDirs, localInventory, parseLmStudioHfId, parseOllamaHfId,
 } = await import('../server/local.mjs');
 const { getModel } = await import('../server/store.mjs');
 
@@ -115,6 +115,18 @@ test('LM Studio API data is parsed and disk is used as fallback', async () => {
   assert.equal(disk.models[0].hfId, 'acme/demo-GGUF');
   assert.equal(disk.models[0].quantization, 'Q4_K_M');
   assert.equal(disk.models[0].size, 4);
+});
+
+test('an LM Studio folder set in the environment replaces the usual locations', () => {
+  const home = path.join(TMP, 'home');
+  assert.deepEqual(lmStudioModelsDirs({}, home), [
+    path.join(home, '.lmstudio', 'models'),
+    path.join(home, '.cache', 'lm-studio', 'models'),
+  ]);
+  // Even a folder that does not exist: the real ~/.lmstudio must not be read instead.
+  const missing = path.join(TMP, 'no-such-folder');
+  assert.deepEqual(lmStudioModelsDirs({ HFFIT_LMSTUDIO_MODELS_DIR: missing }, home), [missing]);
+  assert.deepEqual(lmStudioModelsDirs({ LM_STUDIO_MODELS_DIR: missing }, home), [missing]);
 });
 
 test('local inventory combines sources and indexes installed Hugging Face repos', async () => {
