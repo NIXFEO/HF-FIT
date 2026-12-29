@@ -2,6 +2,12 @@
 
 All notable changes to HF Fit are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Windows: a write could fail with `EPERM` when two HF Fit processes (the server and the daemon, for instance) used the catalog at the same time. Windows reports a lock file that another process is deleting as `EPERM` instead of "already exists", and the store gave up instead of waiting. It now waits for the lock, as on macOS and Linux. The error shown after 15 seconds of waiting is now in English.
+
 ## [0.1.5] - 2026-12-29
 
 ### Fixed

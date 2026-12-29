@@ -95,6 +95,34 @@ test('updateMeta persists metadata and updateState rolls back on error', () => {
   assert.equal(readDisk().settings.minLikes, before);
 });
 
+test('a lock file being deleted on Windows (EPERM) is waited for, not fatal', () => {
+  // Seen on the Windows CI: while another process deletes store.lock, opening it
+  // fails with EPERM instead of EEXIST, and the write used to throw.
+  const lockFile = path.join(DATA_DIR, 'store.lock');
+  const realOpen = fs.openSync;
+  const realPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
+  let refused = 0;
+  fs.openSync = (file, ...rest) => {
+    if (file === lockFile && refused < 2) {
+      refused += 1;
+      throw Object.assign(new Error(`EPERM: operation not permitted, open '${file}'`), { code: 'EPERM' });
+    }
+    return realOpen(file, ...rest);
+  };
+  Object.defineProperty(process, 'platform', { ...realPlatform, value: 'win32' });
+  try {
+    updateState((draft) => {
+      draft.meta.windowsLock = true;
+    });
+  } finally {
+    fs.openSync = realOpen;
+    Object.defineProperty(process, 'platform', realPlatform);
+  }
+  assert.equal(refused, 2);
+  assert.equal(readDisk().meta.windowsLock, true);
+  assert.equal(fs.existsSync(lockFile), false);
+});
+
 test('concurrent processes do not lose updates and release the lock', async () => {
   updateState((draft) => {
     draft.meta.counter = 0;

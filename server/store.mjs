@@ -150,6 +150,13 @@ function breakStaleLock() {
   } catch { /* already released */ }
 }
 
+// The lock is taken by another process. Windows reports a lock file that
+// another process is deleting as EPERM or EACCES, not EEXIST: wait for it too.
+function lockBusy(error) {
+  if (error.code === 'EEXIST') return true;
+  return process.platform === 'win32' && ['EPERM', 'EACCES', 'EBUSY'].includes(error.code);
+}
+
 function acquireLock() {
   if (lockDepth > 0) {
     lockDepth += 1;
@@ -165,10 +172,10 @@ function acquireLock() {
       lockDepth = 1;
       return;
     } catch (e) {
-      if (e.code !== 'EEXIST') throw e;
+      if (!lockBusy(e)) throw e;
       breakStaleLock();
       if (Date.now() - started > LOCK_TIMEOUT_MS) {
-        throw new Error('Stockage occupe par un autre processus HF Fit');
+        throw new Error('Storage busy: another HF Fit process holds the lock');
       }
       sleep(10 + Math.floor(Math.random() * 20));
     }
