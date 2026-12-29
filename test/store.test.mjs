@@ -46,8 +46,12 @@ test('settings persist while the token stays in the secret file', () => {
 
   const secret = JSON.parse(fs.readFileSync(SECRET_FILE, 'utf8'));
   assert.equal(secret.token, 'hf_<test-secret>');
-  assert.equal(fs.statSync(SECRET_FILE).mode & 0o777, 0o600);
-  assert.equal(fs.statSync(DATA_FILE).mode & 0o777, 0o600);
+  // Les droits POSIX n'existent pas sous Windows (stat y renvoie 0o666) :
+  // le fichier y est protege par les droits du profil utilisateur.
+  if (process.platform !== 'win32') {
+    assert.equal(fs.statSync(SECRET_FILE).mode & 0o777, 0o600);
+    assert.equal(fs.statSync(DATA_FILE).mode & 0o777, 0o600);
+  }
 
   updateSettings({ token: '' });
   assert.equal(getSettings().token, null);
