@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { baseModelId, extractConfig, extractQuants, normalize, quantLabel } from '../server/hf.mjs';
+import { CONFIG_VERSION, baseModelId, detailedRecord, extractConfig, extractQuants, normalize, quantLabel } from '../server/hf.mjs';
 
 test('quantLabel keeps the full quantization name', () => {
   assert.equal(quantLabel('LFM3-1.7B-Q8_0.gguf'), 'Q8_0');
@@ -96,4 +96,28 @@ test('baseModelId prefers the quantized base and ignores itself and invalid ids'
   assert.equal(baseModelId(['base_model:x/y'], 'x/y'), null);
   assert.equal(baseModelId(['base_model:../../etc'], 'x/y'), null);
   assert.equal(baseModelId([], 'x/y'), null);
+});
+
+test('extractQuants flags a PEFT adapter by its adapter_config.json', () => {
+  const adapter = extractQuants({ siblings: [
+    { rfilename: 'adapter_config.json', size: 900 },
+    { rfilename: 'adapter_model.safetensors', size: 186_000_000 },
+  ] });
+  assert.equal(adapter.adapter, true);
+  assert.equal(adapter.weightBytes, null);
+  const model = extractQuants({ siblings: [{ rfilename: 'model.safetensors', size: 16e9 }] });
+  assert.equal(model.adapter, false);
+});
+
+test('a model read in full clears an old error and records its config version', () => {
+  const raw = { id: 'org/m-8B', tags: [], siblings: [{ rfilename: 'model.safetensors', size: 16e9 }] };
+  const record = detailedRecord(raw, raw, { num_hidden_layers: 32 }, 'org/m-8B');
+  assert.equal(record.configVersion, CONFIG_VERSION);
+  assert.equal(record.detailError, null);
+  assert.equal(record.configFrom, 'org/m-8B');
+  // The store merges with the previous record: an earlier failure must not survive.
+  const previous = { id: 'org/m-8B', detailError: 'HTTP 500', configVersion: 1 };
+  const merged = { ...previous, ...record };
+  assert.equal(merged.detailError, null);
+  assert.equal(merged.configVersion, CONFIG_VERSION);
 });

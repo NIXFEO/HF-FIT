@@ -4,6 +4,14 @@ All notable changes to HF Fit are listed here. Versions follow [Semantic Version
 
 ## [Unreleased]
 
+### Fixed
+
+- A tiny GGUF file could stand for the whole model. In synthetic0x/Qwen4-35B-A3B-Heretic-GGUF, a 1.3 MB `DenseOnly` file was taken for the 55.5B model, which ranked first and was shown as fitting in VRAM at about 174 tok/s. Only files named `mtp-`, `dflash-`, `eagle3-` or `dspark-` were checked. Any file under 0.8 bits per parameter is now ignored, whatever its name: on a catalog of 13,480 models, every such file was a draft head, one layer, one part of a split file or a similar piece, while real models start at about 1.1 bits per parameter (1-bit formats) and IQ1_S files at about 1.6.
+- LoRA adapters were shown as complete models: Lx39/pa-epi-qwen3-8b-lora (186 MB) appeared as an 8B model at "Native ~0.2 bits" that fits in VRAM. The repository size was taken as the weights whenever it was smaller than the parameter count implied. An adapter (peft library, `base_model:adapter:` tag or `adapter_config.json`) now gets a *LoRA adapter* label and no verdict, with a note naming its base model. A repository far too small for its parameter count is no longer taken as its weights. On the same catalog, 1,381 repositories are adapters; 995 of them were shown as *Fits in VRAM*.
+- Bandwidth was wrong for chips missing from the table: a 24 GB M5 or M6 got 672 GB/s (VRAM × 40), so speeds were about four times too high. The table now has Apple's values for the M5 (153 GB/s), M5 Pro (307), M5 Max (460 or 614) and M6 (153 with 16 GB, 170 with 24 or 32 GB). The GPU core count tells the two versions of a Max chip apart, which also corrects the M4 Max (410 or 546) and M3 Max (300 or 400). The RTX PRO 6000 Blackwell, RTX 6000 Ada, RTX 4070 Ti SUPER and 4080 SUPER are added, and laptop GPUs no longer get the value of the desktop card. A chip or card missing from the table gets an assumed value, shown as `≈` in the sidebar (a cautious one for an Apple chip).
+- Only the first NVIDIA card was detected. Every card is now listed (for example "2 × NVIDIA GeForce RTX 3090"), their VRAM adds up, since Ollama and llama.cpp split a model across them, and the slowest card sets the speed.
+- Refreshing a model did not record its config version nor clear an earlier error: a model that had failed once stayed hidden from the catalog after a successful refresh, and `backfill` read it again. Local import did not clear the error either. All three paths now build the record the same way.
+
 ## [0.1.6] - 2026-12-30
 
 ### Fixed

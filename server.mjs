@@ -6,9 +6,9 @@ import {
   addWatch, getModel, getModels, getSettings, isWatched, load, publicSettings,
   removeWatch, updateSettings, upsertModels, dataDir, markEventsRead, updateState,
 } from './server/store.mjs';
-import { detectLocal, GPU_PRESETS } from './server/hardware.mjs';
+import { bandwidthEstimate, detectLocal, GPU_PRESETS } from './server/hardware.mjs';
 import { computeFit, installCommand, isShardedVariant, localizedTiers } from './server/fit.mjs';
-import { HFClient, normalize } from './server/hf.mjs';
+import { HFClient, detailedRecord } from './server/hf.mjs';
 import { importLocalModels, localInventory } from './server/local.mjs';
 import { runScan, scanStatus, schedule, busy, notify } from './server/scan.mjs';
 import { createHostPolicy } from './server/security.mjs';
@@ -319,7 +319,7 @@ async function api(req, res, url) {
       const hf = new HFClient(() => settings.token, locale);
       const raw = await hf.detail(id);
       const { config, from } = await hf.configFor(id, raw.tags || []);
-      const model = { ...normalize(raw, raw, config), configFrom: from, configAt: new Date().toISOString() };
+      const model = detailedRecord(raw, raw, config, from);
       if (!config && prevConfig(id)) model.config = { ...prevConfig(id), ...model.config };
       upsertModels([model]);
       const local = await localInventory({ locale }).catch(() => null);
@@ -448,7 +448,12 @@ async function api(req, res, url) {
         gpuName: input.gpuName ?? null,
         local: false,
       };
-      if (!machineNew.bandwidthGbps) machineNew.bandwidthGbps = Math.round((machineNew.vramGb || 1) * 40);
+      if (!machineNew.bandwidthGbps) {
+        // 0 = auto: the same tables as the local machine, from the GPU or chip name.
+        const bandwidth = bandwidthEstimate(machineNew.gpuName, machineNew.vramGb || 1, machineNew);
+        machineNew.bandwidthGbps = bandwidth.gbps;
+        machineNew.bandwidthAssumed = bandwidth.assumed;
+      }
       const machines = updateState((st) => {
         st.machines.push(machineNew);
         return st.machines;
@@ -460,7 +465,9 @@ async function api(req, res, url) {
       const patch = validateMachine(body.machine, { partial: true, locale });
       const machines = updateState((st) => {
         if (!st.machines.some((m) => m.id === id)) return null;
-        st.machines = st.machines.map((m) => (m.id === id ? { ...m, ...patch, id: m.id, customized: true } : m));
+        // A bandwidth typed in by the user is no longer an assumption.
+        const typed = patch.bandwidthGbps > 0 ? { bandwidthAssumed: false } : {};
+        st.machines = st.machines.map((m) => (m.id === id ? { ...m, ...patch, ...typed, id: m.id, customized: true } : m));
         return st.machines;
       });
       if (!machines) return send(res, 404, { error: t('error.machineUnknown') });

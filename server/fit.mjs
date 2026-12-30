@@ -82,6 +82,40 @@ function isSidecar(quant, params) {
   return quant.bytes < params * (bits / 8) * SIDECAR_MAX_SHARE;
 }
 
+// No real model weighs less than about 1.1 bits per parameter (1-bit formats with
+// their scales; IQ1_S is ~1.6). A file far below that holds only part of the
+// weights, whatever its name: a draft or speculative head, one layer, one shard
+// of a split file, a LoRA adapter. On a catalog of 13,326 models, every file under
+// 0.8 bits per parameter was one of those.
+const MIN_BITS_PER_PARAM = 0.8;
+
+function tooSmallForParams(bytes, params) {
+  return Boolean(params) && (bytes * 8) / params < MIN_BITS_PER_PARAM;
+}
+
+const ADAPTER_TAG = 'base_model:adapter:';
+
+/**
+ * A LoRA / PEFT adapter without merged weights: it only runs on top of its base
+ * model. The "lora" tag alone is not enough: full models merged from a LoRA carry
+ * it too, so the signals are the peft library, the base_model:adapter: tag that
+ * Hugging Face derives from the card, or an adapter_config.json in the repository.
+ */
+export function isAdapter(model) {
+  if (Array.isArray(model.quants) && model.quants.length) return false;
+  if (Number(model.weightBytes) > 0) return false;
+  const tags = Array.isArray(model.tags) ? model.tags : [];
+  return model.adapter === true
+    || model.library === 'peft'
+    || tags.includes('peft')
+    || tags.some((tag) => typeof tag === 'string' && tag.startsWith(ADAPTER_TAG));
+}
+
+function adapterBase(model) {
+  const tag = (model.tags || []).find((t) => typeof t === 'string' && t.startsWith(ADAPTER_TAG));
+  return tag ? tag.slice(ADAPTER_TAG.length) : null;
+}
+
 const SHARD_FILE_RE = /-\d{5}-of-\d{5}\.gguf$/i;
 
 /** A GGUF variant split into several files (-00001-of-00003.gguf...). */
@@ -121,7 +155,10 @@ function nativeWeights(model, params) {
   // Older record without weightBytes: the whole repository is an upper bound for the weights.
   // Without a parameter count, it is only trusted for an MLX repository of credible size
   // (a LoRA adapter or a repository without weights must not pass for a model).
-  const trustRepo = estimate ? (isMlxModel(model) || repo < estimate) : (isMlxModel(model) && repo >= 100 * 1024 ** 2);
+  // With a parameter count, a repository far too small for it holds no full weights.
+  const trustRepo = estimate
+    ? (isMlxModel(model) || repo < estimate) && !tooSmallForParams(repo, params)
+    : (isMlxModel(model) && repo >= 100 * 1024 ** 2);
   if (repo > 0 && trustRepo) return { bytes: repo, exact: true };
   if (estimate) return { bytes: estimate, exact: false };
   return null;
@@ -234,7 +271,10 @@ function variantsFor(model, locale) {
   const params = paramCount(model);
   const out = [];
   const quants = Array.isArray(model.quants)
-    ? model.quants.filter((q) => q?.bytes > 0 && !NOT_A_MODEL_RE.test(q.file || '') && !isSidecar(q, params))
+    ? model.quants.filter((q) => q?.bytes > 0
+      && !NOT_A_MODEL_RE.test(q.file || '')
+      && !isSidecar(q, params)
+      && !tooSmallForParams(q.bytes, params))
     : [];
   const hasRealGguf = quants.length > 0;
 
@@ -355,6 +395,20 @@ function estimateSpeed(readGb, machine, tier) {
 export function computeFit(model, machine, settings = {}, locale = FALLBACK_LOCALE) {
   const contextTokens = Number(settings.contextTokens) || 8192;
   const params = paramCount(model);
+  if (isAdapter(model)) {
+    const base = adapterBase(model);
+    return {
+      verdict: 'unknown',
+      verdictLabel: serverT(locale, 'fit.adapter'),
+      adapter: true,
+      baseModel: base,
+      params,
+      paramsLabel: formatParams(params, locale),
+      variants: [],
+      best: null,
+      note: base ? serverT(locale, 'fit.adapterNoteBase', { base }) : serverT(locale, 'fit.adapterNote'),
+    };
+  }
   const variants = variantsFor(model, locale);
   if (!variants.length) {
     return {

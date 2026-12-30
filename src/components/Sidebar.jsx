@@ -44,7 +44,13 @@ export default function Sidebar({ state, view, setView, machineId, setMachineId,
             <div className="spec-k">{machine?.unified ? t('nav.unifiedVram') : t('nav.vram')}</div>
             <div className="spec-v">{machine?.vramGb ?? '?'} {t('common.gb')}</div>
           </div>
-          <div className="spec"><div className="spec-k">{t('nav.bandwidth')}</div><div className="spec-v">{machine?.bandwidthGbps ?? '?'} {t('common.gbs')}</div></div>
+          <div className="spec" title={machine?.bandwidthAssumed ? t('nav.bandwidthAssumed') : undefined}>
+            <div className="spec-k">{t('nav.bandwidth')}</div>
+            <div className="spec-v">
+              {machine?.bandwidthAssumed && <span aria-label={t('nav.bandwidthAssumed')}>≈ </span>}
+              {machine?.bandwidthGbps ?? '?'} {t('common.gbs')}
+            </div>
+          </div>
           <div className="spec"><div className="spec-k">{t('nav.disk')}</div><div className="spec-v">{machine?.diskFreeGb ?? '?'} {t('common.gb')}</div></div>
         </div>
       </div>

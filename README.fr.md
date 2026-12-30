@@ -80,8 +80,8 @@ npm run dev        # interface http://localhost:5173 · API http://localhost:878
 | | Détection du matériel | Notifications |
 |---|---|---|
 | **macOS** | RAM, mémoire unifiée Apple Silicon, CPU | oui |
-| **Linux** | RAM, GPU NVIDIA via `nvidia-smi`, nom du GPU via `lspci` | oui (`notify-send`) |
-| **Windows** (expérimental) | RAM, GPU NVIDIA via `nvidia-smi` | non |
+| **Linux** | RAM, GPU NVIDIA via `nvidia-smi` (toutes les cartes), nom du GPU via `lspci` | oui (`notify-send`) |
+| **Windows** (expérimental) | RAM, GPU NVIDIA via `nvidia-smi` (toutes les cartes) | non |
 
 HF Fit est développé sur macOS. Linux est pris en charge ; Windows n'a pas encore été
 testé sur une vraie machine. Si la détection est incomplète (VRAM d'un GPU AMD sous
@@ -111,20 +111,29 @@ mémoire = poids + cache KV(config, contexte) + 0,6 Go de runtime
 
 - **Poids** : la taille des fichiers du dépôt quand elle existe (GGUF, safetensors,
   MLX) ; un calcul `paramètres × bits` seulement pour une variante absente du dépôt,
-  signalée par `*`.
+  signalée par `*`. Un fichier bien trop petit pour le nombre de paramètres (moins de
+  0,8 bit par paramètre : tête de brouillon, une seule couche, une partie d'un fichier
+  découpé) est ignoré. Un adaptateur LoRA n'a pas de verdict : il tourne sur son modèle
+  de base, que la fenêtre du modèle indique.
 - **Cache KV** : `2 × couches × têtes_kv × dim_tête × contexte × 2 octets`, lu dans le
   `config.json` du dépôt. Sans `config.json`, un repli proportionnel au contexte est
   appliqué et l'interface l'indique par « (estimé) ».
 - Le contexte est plafonné à ce que le modèle accepte.
 - VRAM utilisable : 92 % de la VRAM dédiée ; sur Apple Silicon, 70 % de la RAM est
   considérée comme VRAM (mémoire unifiée), et un modèle peut occuper jusqu'à 85 % de la RAM.
-  Pas de mode hybride sur Apple Silicon : VRAM et RAM sont la même mémoire.
+  Pas de mode hybride sur Apple Silicon : VRAM et RAM sont la même mémoire. Avec
+  plusieurs cartes NVIDIA, leurs VRAM s'additionnent, car Ollama et llama.cpp répartissent
+  le modèle entre elles ; la carte la plus lente fixe la vitesse.
 - **Vitesse** : `bande_passante / octets lus par token × rendement` (rendement différent
   pour GPU, mémoire unifiée, hybride et CPU). Pour un MoE, seuls les paramètres actifs
   comptent : lus dans le nom (`30B-A3B`), sinon calculés à partir de `config.json`
   (experts par token, taille des experts, couches denses) pour gpt-oss, Mixtral,
   DeepSeek, Llama 4, etc. Un MoE dont la taille active reste inconnue n'a pas de vitesse
   affichée. C'est une **estimation** de génération, pas un benchmark.
+- **Bande passante** : lue dans une table des puces Apple (M1 à M6 ; le nombre de cœurs
+  GPU distingue les deux versions d'une puce Max) et des GPU. Pour une puce ou une carte
+  absente de la table, la valeur est supposée (prudente pour une puce Apple) et affichée
+  avec `≈` dans la barre latérale. Pour une machine ajoutée dans les réglages, vous pouvez saisir sa vraie valeur.
 
 ### Mesurer le moteur
 

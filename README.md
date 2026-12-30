@@ -74,8 +74,8 @@ npm run dev        # interface http://localhost:5173 · API http://localhost:878
 | | Hardware detection | Desktop notifications |
 |---|---|---|
 | **macOS** | RAM, Apple Silicon unified memory, CPU | yes |
-| **Linux** | RAM, NVIDIA GPU through `nvidia-smi`, GPU name through `lspci` | yes (`notify-send`) |
-| **Windows** (experimental) | RAM, NVIDIA GPU through `nvidia-smi` | no |
+| **Linux** | RAM, NVIDIA GPUs through `nvidia-smi` (every card), GPU name through `lspci` | yes (`notify-send`) |
+| **Windows** (experimental) | RAM, NVIDIA GPUs through `nvidia-smi` (every card) | no |
 
 HF Fit is developed on macOS. Linux is supported; Windows has not been tested on real
 hardware yet. When detection is incomplete (VRAM of an AMD GPU on Linux) or for another
@@ -103,19 +103,28 @@ memory = weights + KV cache(config, context) + 0.6 GB runtime
 
 - **Weights**: the size of the repository files when they exist (GGUF, safetensors, MLX);
   `parameters × bits` only for a variant the repository does not have, marked `*`.
+  A file far too small for the parameter count (under 0.8 bits per parameter: a draft
+  head, one layer, one part of a split file) is ignored. A LoRA adapter gets no verdict:
+  it runs on top of its base model, which the model window names.
 - **KV cache**: `2 × layers × kv_heads × head_dim × context × 2 bytes`, read from the
   repository's `config.json`. Without a `config.json`, a fallback proportional to the
   context is used and the interface says *(estimated)*.
 - The context is capped at what the model accepts.
 - Usable VRAM: 92 % of dedicated VRAM; on Apple Silicon, 70 % of RAM is treated as VRAM
   (unified memory), and a model can use up to 85 % of RAM. There is no hybrid offload on
-  Apple Silicon: VRAM and RAM are the same memory.
+  Apple Silicon: VRAM and RAM are the same memory. With several NVIDIA cards, their VRAM
+  adds up, since Ollama and llama.cpp split the model across them; the slowest card sets
+  the speed.
 - **Speed**: `bandwidth / bytes read per token × efficiency` (different efficiency for
   GPU, unified, hybrid and CPU). For a MoE only the active parameters count: taken from
   the name (`30B-A3B`), otherwise computed from `config.json` (experts per token, expert
   size, dense layers) for gpt-oss, Mixtral, DeepSeek, Llama 4 and the like. A MoE whose
   active size cannot be found shows no speed. This is an **estimate** of generation
   speed, not a benchmark.
+- **Bandwidth**: from a table of Apple chips (M1 to M6; the GPU core count tells the two
+  versions of a Max chip apart) and GPUs. For a chip or card missing from it, the value
+  is assumed (a cautious one for an Apple chip) and shown as `≈` in the sidebar. For a machine you add in Settings,
+  you can type its real bandwidth.
 
 ### Measuring the engine
 

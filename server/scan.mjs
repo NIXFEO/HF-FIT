@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { CONFIG_VERSION, HFClient, normalize, mapLimit } from './hf.mjs';
+import { CONFIG_VERSION, HFClient, detailedRecord, mapLimit } from './hf.mjs';
 import { FALLBACK_LOCALE, normalizeLocale, serverT } from './i18n.mjs';
 import {
   addEvents, getModel, getModels, getSettings, load, updateMeta, upsertModels,
@@ -111,14 +111,14 @@ async function withDetails(client, models, limit = models.length, onProgress) {
       const { config, from } = client.configFor
         ? await client.configFor(m.id, d.tags || m.tags || [])
         : { config: null, from: null };
-      const n = normalize(m, d, config);
+      const n = detailedRecord(m, d, config, from);
       if (!config) {
         // Do not overwrite a config already read during an earlier pass.
         const prev = getModel(m.id)?.config;
         if (prev?.num_hidden_layers) n.config = { ...prev, ...n.config };
       }
       onProgress?.();
-      return { ...n, configFrom: from, configAt: new Date().toISOString(), configVersion: CONFIG_VERSION, detailError: null };
+      return n;
     } catch (e) {
       onProgress?.();
       return { ...m, detailError: e.message };

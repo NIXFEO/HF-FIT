@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activeRatio, computeFit, installCommand, isShardedVariant } from '../server/fit.mjs';
+import { activeRatio, computeFit, installCommand, isAdapter, isShardedVariant } from '../server/fit.mjs';
 
 const GB = 1024 ** 3;
 const mac = { id: 'local', ramGb: 24, vramGb: 16.8, unified: true, bandwidthGbps: 273, diskFreeGb: 260 };
@@ -122,6 +122,52 @@ test('a GGUF split into several files gets a llama.cpp command, not Ollama', () 
   assert.equal(installCommand(model, byKey.q4_k_m), 'llama-cli -hf org/big-GGUF:Q4_K_M');
   assert.equal(isShardedVariant(byKey.iq2_xxs), false);
   assert.equal(installCommand(model, byKey.iq2_xxs), 'ollama run hf.co/org/big-GGUF:IQ2_XXS');
+});
+
+test('a tiny GGUF file with an unknown name does not stand for the whole model', () => {
+  // synthetic0x/Qwen4-35B-A3B-Heretic-GGUF: a 1.3 MB "DenseOnly" file was taken for the 55.5B model.
+  const model = {
+    id: 'org/Qwen4-35B-A3B-Heretic-GGUF',
+    params: 55518065792,
+    quants: [
+      { label: 'IQ1_M', bytes: 20672425696, file: 'Qwen4-35B-A3B-Heretic-IQ1_M.gguf' },
+      { label: 'GGUF', bytes: 1365504, file: 'Qwen4-35B-A3B-Heretic-V2-DenseOnly.gguf' },
+    ],
+  };
+  const fit = computeFit(model, mac);
+  assert.notEqual(fit.verdict, 'gpu');
+  assert.ok(!fit.variants.some((v) => v.file?.includes('DenseOnly')), 'the 1.3 MB file is not a variant');
+  assert.equal(variant(fit, 'iq1_m').bytes, 20672425696);
+  // A real 1-bit model (about 1.1 bits per parameter) keeps its file.
+  const oneBit = { id: 'org/m-8B-GGUF', params: 8.19e9, quants: [{ label: 'Q1_0', bytes: 1.16e9, file: 'm-Q1_0.gguf' }] };
+  assert.equal(computeFit(oneBit, mac).best.bytes, 1.16e9);
+});
+
+test('a LoRA adapter is not shown as a model that fits', () => {
+  // The repository size of an adapter (186 MB) is not the weights of an 8B model.
+  const untagged = computeFit({ id: 'x/y-8b-lora', repoBytes: 186094099 }, mac);
+  assert.ok(!untagged.variants.some((v) => v.exact && v.bytes === 186094099), 'repoBytes not taken as exact weights');
+  // Tagged by Hugging Face as an adapter: no verdict, and a pointer to the base model.
+  const adapter = {
+    id: 'Lx39/pa-epi-qwen3-8b-lora',
+    library: 'peft',
+    tags: ['peft', 'safetensors', 'lora', 'base_model:Qwen/Qwen3-8B', 'base_model:adapter:Qwen/Qwen3-8B'],
+    repoBytes: 186094099,
+    weightBytes: null,
+  };
+  assert.equal(isAdapter(adapter), true);
+  const fit = computeFit(adapter, mac);
+  assert.equal(fit.verdict, 'unknown');
+  assert.equal(fit.adapter, true);
+  assert.equal(fit.baseModel, 'Qwen/Qwen3-8B');
+  assert.equal(fit.best, null);
+  assert.match(fit.note, /Qwen\/Qwen3-8B/);
+  // adapter_config.json in the repository, recorded by extractQuants.
+  assert.equal(isAdapter({ id: 'a/b', adapter: true, repoBytes: 5e7 }), true);
+  // The "lora" tag alone does not make an adapter: a full GGUF model can carry it.
+  assert.equal(isAdapter({ id: 'a/b-GGUF', tags: ['gguf', 'lora'], quants: [{ label: 'Q4_K_M', bytes: 5e9, file: 'b-Q4_K_M.gguf' }] }), false);
+  // A repository with merged weights stays a model, even when its card names an adapter base.
+  assert.equal(isAdapter({ id: 'a/merged-3b', tags: ['base_model:adapter:Qwen/Qwen2.5-3B'], weightBytes: 6.17e9 }), false);
 });
 
 test('MLX size comes from the files, not from the dtype', () => {

@@ -238,10 +238,12 @@ export function extractQuants(detail) {
   const groups = new Map();
   let total = 0;
   let weightBytes = 0;
+  let adapter = false;
   for (const f of files) {
     const name = f.rfilename || f.filename || '';
     const size = typeof f.size === 'number' ? f.size : 0;
     total += size;
+    if (name === 'adapter_config.json') adapter = true;
     if (/\.safetensors$/i.test(name) && !NOT_A_MODEL_RE.test(name)) weightBytes += size;
     if (!/\.gguf$/i.test(name) || NOT_A_MODEL_RE.test(name)) continue;
     // Only the -00001-of-00003 shards of one file add up:
@@ -255,6 +257,8 @@ export function extractQuants(detail) {
     quants: [...groups.values()].filter((q) => q.bytes > 0),
     repoBytes: total || null,
     weightBytes: weightBytes || null,
+    // A PEFT adapter (LoRA...): it only runs on top of its base model.
+    adapter,
   };
 }
 
@@ -290,7 +294,7 @@ export function normalize(raw, detail, configJson = null) {
   }
   const gguf = detail.gguf && typeof detail.gguf === 'object' ? detail.gguf : null;
   if (!params && typeof gguf?.total === 'number' && gguf.total > 0) params = gguf.total;
-  const { quants, repoBytes, weightBytes: summed } = extractQuants(detail);
+  const { quants, repoBytes, weightBytes: summed, adapter } = extractQuants(detail);
   const weightBytes = typeof st?.totalFileSize === 'number' && st.totalFileSize > 0 ? st.totalFileSize : summed;
   const t = autoTagged(detail);
   const isMlx = /mlx/i.test(detail.id || '') || (detail.tags || []).includes('mlx');
@@ -313,7 +317,24 @@ export function normalize(raw, detail, configJson = null) {
     quants,
     repoBytes,
     weightBytes,
+    adapter,
     detailAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * A model record read in full from Hugging Face. Every reader (scan, refresh of one
+ * model, local import) writes these fields: the store merges a record with the
+ * previous one, so a missing detailError would keep an old error, and a missing
+ * configVersion would make backfill read the model again.
+ */
+export function detailedRecord(listing, detail, config, from) {
+  return {
+    ...normalize(listing, detail, config),
+    configFrom: from,
+    configAt: new Date().toISOString(),
+    configVersion: CONFIG_VERSION,
+    detailError: null,
   };
 }
 
