@@ -4,6 +4,8 @@ All notable changes to HF Fit are listed here. Versions follow [Semantic Version
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-30
+
 ### Fixed
 
 - A tiny GGUF file could stand for the whole model. In synthetic0x/Qwen4-35B-A3B-Heretic-GGUF, a 1.3 MB `DenseOnly` file was taken for the 55.5B model, which ranked first and was shown as fitting in VRAM at about 174 tok/s. Only files named `mtp-`, `dflash-`, `eagle3-` or `dspark-` were checked. Any file under 0.8 bits per parameter is now ignored, whatever its name: on a catalog of 13,480 models, every such file was a draft head, one layer, one part of a split file or a similar piece, while real models start at about 1.1 bits per parameter (1-bit formats) and IQ1_S files at about 1.6.
