@@ -1,6 +1,6 @@
 {
   "name": "hf-fit",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "type": "module",
   "description": "Which Hugging Face models run on which machine — compatibility, speed estimates and new-release alerts. Local web app.",
